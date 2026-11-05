@@ -270,6 +270,16 @@ details.gdh summary{cursor:pointer;font-weight:700;color:var(--g1);padding:8px 0
   .ttl small.has-prog{display:block;font-size:.7rem;line-height:1.2}
   .gr-exp{margin-left:0;width:100%}
 }
+.babcard.kunci{opacity:.75;border-style:dashed;cursor:not-allowed}
+.badge.lock{background:var(--chip-bg);color:var(--tag-ink)}
+.gk-scope{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.gk-scope select{width:auto;margin:0;min-width:150px}
+.gk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:8px 0}
+.gk-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left;min-height:52px}
+.gk-grid button small{font-weight:400;color:var(--mut);font-size:.72rem}
+.gk-grid button.on{background:var(--chip-bg);border-color:var(--b-gold);color:var(--tag-ink)}
+.gk-grid button.on small{color:var(--tag-ink)}
+.gk-grid button[disabled]{border-style:dashed;cursor:not-allowed}
 @media print{header.top,.actions,.filters,.timer,.btn,.crumb,#kirim-asat,#kirim-lat{display:none!important}body{background:var(--card)}.card,.rv{box-shadow:none;break-inside:avoid}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2125,6 +2135,7 @@ function keluar(){
    ===================================================================== */
 function renderHome(){
   const s = S.siswa, prog = store.get(kProg(), {});
+  if(!KUNCI.length) kunciMuatLokal();
   $('#h-salam').textContent = "Assalamu'alaikum, " + s.nama.split(' ')[0];
   $('#h-info').textContent = s.nama + ' · ' + s.kelas + ' · No. absen ' + s.absen;
   let ban = '';
@@ -2141,6 +2152,8 @@ function renderHome(){
   const kartuBab = b => {
     const p = prog[b.id];
     const lb = p ? `<span class="badge gold">Terbaik ${fmt(p.best)} · ${p.tries}× latihan</span>` : `<span class="badge">10 soal HOTS</span>`;
+    if(babKunci(b.id)) return `<button class="card babcard kunci" data-act="bab-kunci" data-id="${b.id}" aria-label="Bab ${b.id} dikunci guru"><span class="ikon">🔒</span>
+      <span><span class="nm">Bab ${b.id}. ${esc(b.judul)}</span><br><span class="badge lock">Dikunci guru</span></span></button>`;
     return `<button class="card babcard" data-act="bab" data-id="${b.id}"><span class="ikon">${b.ikon}</span>
       <span><span class="nm">Bab ${b.id}. ${esc(b.judul)}</span><br>${lb}</span></button>`;
   };
@@ -2270,14 +2283,40 @@ function presensiStop(){ clearInterval(pingT); pingT = null; }
 function presensiMulai(){
   presensiStop();
   if(!sbAktif() || !S.siswa) return;
-  pingKirim(true); progSinkronAwal(); progFlush();
-  pingT = setInterval(() => { if(!document.hidden) pingKirim(true); }, PING_MS);
+  pingKirim(true); progSinkronAwal(); progFlush(); kunciMuat();
+  pingT = setInterval(() => { if(!document.hidden){ pingKirim(true); kunciMuat(); } }, PING_MS);
 }
 document.addEventListener('visibilitychange', () => {
   if(!S.siswa || !sbAktif()) return;
   if(document.hidden){ presensiStop(); pingKirim(false, null, true); } else presensiMulai();
 });
 window.addEventListener('pagehide', () => pingKirim(false, null, true));
+
+/* =====================================================================
+   KUNCI BAB (diatur guru). KUNCI = daftar nomor bab yang terkunci untuk kelas siswa.
+   ===================================================================== */
+let KUNCI = [], kunciT = null;
+const babKunci = id => KUNCI.indexOf(id) >= 0;
+function kunciSimpan(){ try{ if(S.siswa) store.set('pai2_kunci_' + S.siswa.id, KUNCI); }catch(e){} }
+function kunciMuatLokal(){ KUNCI = S.siswa ? (store.get('pai2_kunci_' + S.siswa.id, []) || []) : []; }
+async function kunciMuat(){
+  if(!sbAktif() || !S.siswa) return;
+  const sis = S.siswa;
+  try{
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
+    let r; try{ r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/daftar_kunci', {method:'POST', signal:ctrl.signal,
+        headers:Object.assign({'Content-Type':'application/json'}, sbHead()), body:JSON.stringify({p_kelas:sis.kelas})}); } finally { clearTimeout(t); }
+    if(!r.ok) return;
+    const j = await r.json();
+    if(sis !== S.siswa || !Array.isArray(j)) return;
+    const baru = j.map(Number).sort((a, b) => a - b);
+    if(JSON.stringify(baru) === JSON.stringify(KUNCI)) return;
+    KUNCI = baru; kunciSimpan();
+    if($('#v-home').classList.contains('on')) renderHome();
+    if($('#v-bab').classList.contains('on') && S.babAktif && babKunci(S.babAktif)){ toast('Bab ini dikunci oleh guru.'); renderHome(); show('v-home'); }
+  }catch(e){}
+}
+function babDikunci(id){ toast('🔒 Bab ' + id + ' dikunci oleh guru. Tunggu sampai guru membukanya.'); }
 
 /* =====================================================================
    PROGRES SISWA (navbar + sinkron ke Supabase)
@@ -2385,6 +2424,7 @@ function pindahIdentitas(n){
    LAMAN GURU (Supabase Auth + fungsi admin_* yang memeriksa email guru di server)
    Password tidak pernah disimpan di halaman ini. Token sesi hanya di sessionStorage.
    ===================================================================== */
+let guruKunciData = [], guruKunciScope = 'ALL';
 let guruData = [], guruDihapus = [], guruKelas = 'all', guruCari = '', guruErr = '', guruPernah = false, guruPoll = null, guruReq = 0;
 try{ const g = JSON.parse(sessionStorage.getItem('pai2_guru') || 'null'); if(g && g.token && g.exp > Date.now()) G = g; }catch(e){}
 function guruStop(){ clearInterval(guruPoll); guruPoll = null; }
@@ -2439,12 +2479,13 @@ function guruBuka(){
 async function guruMuat(diam){
   const my = ++guruReq;
   try{
-    const [d, h] = await Promise.all([guruApi('admin_daftar'), guruApi('admin_daftar_dihapus')]);
+    const [d, h, kc] = await Promise.all([guruApi('admin_daftar'), guruApi('admin_daftar_dihapus'), guruApi('admin_kunci_daftar')]);
     if(my !== guruReq) return;
+    guruKunciData = Array.isArray(kc) ? kc : [];
     guruData = Array.isArray(d) ? d : []; guruDihapus = Array.isArray(h) ? h : []; guruErr = '';
   }catch(e){ if(e.message === 'sesi') return; if(my !== guruReq) return; guruErr = 'Gagal memuat data: ' + e.message; }
   guruPernah = true;
-  if(diam && $('#guru-list')) guruRenderList(); else guruRender();
+  if(diam && $('#guru-list')){ guruRenderList(); guruKunciRender(); } else guruRender();
 }
 /* ringkasan progres satu siswa dari map progres server */
 function guruHitung(x){
@@ -2465,9 +2506,9 @@ function guruRender(){
     <div class="filters"><button class="${guruKelas === 'all' ? 'on' : ''}" data-act="g-kelas" data-k="all">Semua (${cnt('all')})</button>${kls.map(k => `<button class="${guruKelas === k ? 'on' : ''}" data-act="g-kelas" data-k="${esc(k)}">${esc(k)} (${cnt(k)})</button>`).join('')}</div>`;
   if(!guruPernah) h += '<p class="muted" style="text-align:center;padding:30px 0">Memuat data siswa…</p>';
   else if(guruErr) h += `<div class="banner warn">⚠️ <div>${esc(guruErr)} <button class="btn sec" style="min-height:34px;padding:2px 12px;margin-left:6px" data-act="g-segar">Coba lagi</button></div></div>`;
-  else h += '<div id="guru-list"></div>' + guruDihapusHTML();
+  else h += '<div id="guru-kunci"></div><div id="guru-list"></div>' + guruDihapusHTML();
   el.innerHTML = h;
-  if(guruPernah && !guruErr) guruRenderList();
+  if(guruPernah && !guruErr){ guruKunciRender(); guruRenderList(); }
 }
 function guruRenderList(){
   const box = $('#guru-list'); if(!box) return;
@@ -2497,6 +2538,36 @@ function guruDihapusHTML(){
   if(!guruDihapus.length) return '';
   return `<details class="gdh" style="margin-top:20px"><summary>Siswa yang dihapus (${guruDihapus.length})</summary>` + guruDihapus.map(d =>
     `<div class="gdel"><span><b>${esc(d.nama || d.id)}</b> <small class="muted">${esc(d.kelas || '')} · No. ${d.absen || ''}</small></span><button class="btn sec" style="min-height:34px;padding:2px 12px" data-act="g-pulih" data-id="${esc(d.id)}">↩️ Pulihkan</button></div>`).join('') + '</details>';
+}
+/* Panel kunci bab: pilih cakupan (semua kelas atau satu kelas), lalu ketuk bab untuk mengunci/membuka. */
+function guruKunciRender(){
+  const box = $('#guru-kunci'); if(!box) return;
+  const sc = guruKunciScope, has = (k, b) => guruKunciData.some(x => x.kelas === k && x.bab === b);
+  const semua = b => has('ALL', b);
+  const n = BAB.filter(b => has(sc, b.id) || (sc !== 'ALL' && semua(b.id))).length;
+  box.innerHTML = `<details class="gdh" ${guruKunciData.length ? 'open' : ''} style="margin:12px 0"><summary>🔒 Kunci bab (${guruKunciData.length} aturan aktif)</summary>
+    <p class="muted" style="margin:0">Bab terkunci tidak dapat dibuka atau dilatih siswa, dan EXP/progres latihan bab itu tidak dicatat. ASAT tidak ikut dikunci.</p>
+    <div class="gk-scope"><label for="gk-scope" style="margin:0">Berlaku untuk</label>
+      <select id="gk-scope" data-chg="gkscope"><option value="ALL" ${sc === 'ALL' ? 'selected' : ''}>Semua kelas</option>${CONFIG.KELAS.map(k => `<option ${sc === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <button class="btn sec" style="min-height:36px;padding:2px 12px" data-act="g-kunci-semua" data-v="1">🔒 Kunci semua</button>
+      <button class="btn sec" style="min-height:36px;padding:2px 12px" data-act="g-kunci-semua" data-v="0">🔓 Buka semua</button></div>
+    <div class="gk-grid">${BAB.map(b => {
+      const lewatAll = sc !== 'ALL' && semua(b.id), on = has(sc, b.id) || lewatAll;
+      return `<button class="${on ? 'on' : ''}" data-act="g-kunci" data-b="${b.id}" ${lewatAll ? 'disabled title="Dikunci untuk semua kelas. Ubah lewat Semua kelas."' : ''} aria-pressed="${on}">${on ? '🔒' : '🔓'} Bab ${b.id}<small>${lewatAll ? 'semua kelas' : on ? 'terkunci' : 'terbuka'}</small></button>`; }).join('')}</div>
+    <p class="hint">${sc === 'ALL' ? 'Mengatur semua kelas sekaligus.' : 'Mengatur ' + esc(sc) + ' saja.'} Siswa menerima perubahan dalam sekitar 1 menit. ${n} bab terkunci pada cakupan ini.</p></details>`;
+}
+async function guruKunciSet(bab, kunci){
+  try{ await guruApi('admin_kunci_set', {p_kelas:guruKunciScope, p_bab:bab, p_kunci:kunci}); await guruMuat(true); }
+  catch(e){ if(e.message !== 'sesi') toast(e.message); }
+}
+function guruKunciToggle(d){
+  const b = +d.b, ada = guruKunciData.some(x => x.kelas === guruKunciScope && x.bab === b);
+  guruKunciSet(b, !ada);
+}
+function guruKunciSemua(kunci){
+  const nm = guruKunciScope === 'ALL' ? 'semua kelas' : guruKunciScope;
+  modal(`<h3>${kunci ? 'Kunci semua bab?' : 'Buka semua kunci?'}</h3><p>${kunci ? 'Seluruh bab latihan akan dikunci untuk ' : 'Seluruh kunci bab akan dibuka untuk '}<b>${esc(nm)}</b>.</p>`,
+    [{t:'Batal', cls:'sec'}, {t:kunci ? 'Ya, kunci' : 'Ya, buka', cls:kunci ? 'danger' : '', fn:() => guruKunciSet(null, kunci)}]);
 }
 function guruCari_(v){ guruCari = v; guruRenderList(); }
 function guruCari1(id){ return guruData.find(x => x.id === id); }
@@ -2696,11 +2767,14 @@ function lbRender(){
    ===================================================================== */
 let CTX = 'lat';   // konteks soal aktif: 'lat' (latihan) atau 'asat'
 function bukaBab(id){
+  if(babKunci(id)){ babDikunci(id); return; }
+  S.babAktif = id;
   const b = BAB.find(x => x.id === id);
   $('#bab-isi').innerHTML = b.materi + `<div class="actions"><button class="btn gold" data-act="lat-mulai" data-id="${id}">✏️ Mulai Latihan HOTS 10 Soal</button><button class="btn sec" data-act="home">Kembali</button></div>`;
   show('v-bab');
 }
 function mulaiLatihan(id){
+  if(babKunci(id)){ babDikunci(id); renderHome(); show('v-home'); return; }
   const b = BAB.find(x => x.id === id);
   const qs = b.latihan.map((it,i) => { const qid = `L${id}-${pad2(i+1)}`; return {id:qid, opt:bangunOpsi(QID[qid])}; });
   L = {bab:id, qs, idx:0, jawab:Array(qs.length).fill(null), cek:Array(qs.length).fill(false), expGain:Array(qs.length).fill(0), mulai:Date.now(), sub:uid(), selesai:false};
@@ -3046,6 +3120,9 @@ const ACT = {
   'lb-kelas': d => { lbKelas = d.k; lbMuatPernah = false; lbRender(); lbMuat(); },
   'lb-ulang': () => { lbMuatPernah = false; lbRender(); lbMuat(); },
   'bab': d => bukaBab(+d.id),
+  'bab-kunci': d => babDikunci(+d.id),
+  'g-kunci': d => guruKunciToggle(d),
+  'g-kunci-semua': d => guruKunciSemua(d.v === '1'),
   'lat-mulai': d => mulaiLatihan(+d.id),
   'q-pick': d => pilihJawab(+d.k),
   'lat-cek': latCek,
@@ -3079,6 +3156,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if(t.dataset && t.dataset.chg === 'is') ubahIS(t.value);
   if(t.dataset && t.dataset.chg === 'gcari') guruCari_(t.value);
+  if(t.dataset && t.dataset.chg === 'gkscope'){ guruKunciScope = t.value; guruKunciRender(); }
 });
 $('#ov').addEventListener('click', e => { if(e.target.id === 'ov') closeModal(); });
 
