@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b5d46">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem("pai2_tema");if(t!=="gelap"&&t!=="terang")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"gelap":"terang";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","terang");}})();</script>
-<title>MODUL PAI 8</title>
+<title>Simulasi ASAT PAI Kelas VIII</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -295,7 +295,7 @@ details.gdh summary{cursor:pointer;font-weight:700;color:var(--g1);padding:8px 0
       <path d="M38 15 A17 17 0 1 0 38 49 A13 13 0 1 1 38 15 Z" fill="#f6ecc4"/>
       <polygon points="46,22 47.8,26.4 52.7,26.7 48.9,29.8 50.1,34.5 46,31.9 41.9,34.5 43.1,29.8 39.3,26.7 44.2,26.4" fill="#f6ecc4"/>
     </svg>
-    <div class="ttl"><b>MODUL PAI</b><small id="ttl-sub">Kelas 8 SMP · Tahun Ajaran 2026/2027</small></div>
+    <div class="ttl"><b>Simulasi ASAT PAI</b><small id="ttl-sub">Kelas VIII SMP · Tahun Ajaran 2026/2027</small></div>
     <button class="chip tema" id="btn-tema" data-act="tema" type="button" aria-label="Ganti tema" title="Ganti tema"></button>
     <button class="chip" id="chip-user" data-act="keluar" style="display:none" title="Ganti siswa"></button>
   </div>
@@ -309,7 +309,7 @@ details.gdh summary{cursor:pointer;font-weight:700;color:var(--g1);padding:8px 0
   <div class="card hero">
     <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <h2>Assalamu'alaikum, Ananda</h2>
-    <p class="muted">Isi identitas dulu, lalu pilih latihan bab.</p>
+    <p class="muted">Isi identitas dulu, lalu pilih latihan bab atau Simulasi ASAT.</p>
   </div>
   <form class="card" id="form-login" style="margin-top:14px" autocomplete="off" novalidate>
     <label for="in-nama">Nama lengkap</label>
@@ -406,7 +406,7 @@ details.gdh summary{cursor:pointer;font-weight:700;color:var(--g1);padding:8px 0
   <div class="crumb"><button data-act="guru-batal">← Kembali</button></div>
   <form class="card" id="form-guru" autocomplete="off" novalidate>
     <h2 style="margin-top:0">👩‍🏫 Masuk Guru</h2>
-    <p class="muted">Khusus guru. Akun dibuat di Supabase (Authentication). Siswa tidak dapat membuka laman ini.</p>
+    <p class="muted">Khusus guru. Akun dibuat di Firebase (Authentication). Siswa tidak dapat membuka laman ini.</p>
     <label for="g-email">Email</label>
     <input type="text" id="g-email" inputmode="email" autocapitalize="none" autocomplete="username" placeholder="email guru">
     <label for="g-pass">Password</label>
@@ -437,11 +437,10 @@ const CONFIG = {
   POIN: {PG:2, PGK:3, SA:3, JD:4, IS:2},   // 20x2 + 5x3 + 5x3 + 5x4 + 5x2 = 100
   KELAS: ["VIII A","VIII B","VIII C","VIII D","VIII E","VIII F"],
   MAKS_ABSEN: 40,
-  // Supabase (database realtime untuk EXP & leaderboard). Kunci ini KUNCI PUBLIK (anon):
-  // aman ada di index.html. Keamanan dijaga Row Level Security + fungsi catat_exp di server.
-  // Kosongkan salah satunya untuk mematikan leaderboard.
-  SUPABASE_URL: "https://empsnqxmtkxarazfnkbb.supabase.co",
-  SUPABASE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtcHNucXhtdGt4YXJhemZua2JiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0Mzc4MDUsImV4cCI6MjEwODAxMzgwNX0.aDsQ5_Fjw9TQL-5yZl8dqLD8hT8Ke_GqyJ3dL_E9nXg"
+  // Firebase (Firestore + Authentication) untuk EXP, peringkat, status online, progres, dan laman guru.
+  // apiKey Firebase untuk aplikasi web BUKAN rahasia; keamanan dijaga Firestore Security Rules (lihat firestore.rules).
+  // Isi dari Firebase console > Project settings > Your apps > Web app. Kosongkan untuk mematikan fitur online.
+  FIREBASE: {apiKey: "AIzaSyBBB_aQM4grAz2Ad0FckFC_7IujWMD-UPA", projectId: "modulpai8"}
 };
 
 /* =====================================================================
@@ -2173,10 +2172,10 @@ function ayatHTML(Q, rev){
 document.addEventListener('toggle', e => { const d = e.target; if(d && d.dataset && d.dataset.ay) ayOpen[d.dataset.ay] = d.open; }, true);
 
 /* =====================================================================
-   EXP, LEVEL, SINKRONISASI SUPABASE
+   EXP, LEVEL, SINKRONISASI FIREBASE
    EXP soal = EXP maksimum jenis soal x skor soal (0..1), diberikan SEKALI
    per soal (mengulang tidak menambah). Hanya naik, tidak pernah turun.
-   Server (Supabase) memegang total yang dipakai leaderboard; salinan lokal
+   Server (Firestore) memegang total yang dipakai leaderboard; salinan lokal
    dipakai untuk tampilan cepat dan bekerja saat offline.
    ===================================================================== */
 const EXPMAX = {PG:10, PGK:15, SA:15, JD:20, IS:15};
@@ -2184,8 +2183,79 @@ const LEVELS = [{min:0, n:'Pemula'}, {min:100, n:'Pencari Ilmu'}, {min:250, n:'P
 const kExp  = () => 'pai2_exp_' + S.siswa.id;      // {idSoal: exp}
 const kExpQ = () => 'pai2_expq_' + S.siswa.id;     // {idSoal: skor 0..1} belum terkirim
 const kRank = () => 'pai2_rank_' + S.siswa.id;     // {rank, total}
-const sbAktif = () => /^https:\/\/[a-z0-9]{10,}\.supabase\.co$/.test(CONFIG.SUPABASE_URL || '') && String(CONFIG.SUPABASE_KEY || '').length > 20;
-const sbHead = () => ({apikey:CONFIG.SUPABASE_KEY, Authorization:'Bearer ' + CONFIG.SUPABASE_KEY});
+const FB = () => CONFIG.FIREBASE || {};
+const dbAktif = () => /^AIza[\w-]{20,}$/.test(FB().apiKey || '') && /^[a-z][a-z0-9-]{4,29}$/.test(FB().projectId || '');
+const FS = () => 'https://firestore.googleapis.com/v1/projects/' + FB().projectId + '/databases/(default)/documents';
+const FSN = p => 'projects/' + FB().projectId + '/databases/(default)/documents/' + p;
+
+/* Pengubah nilai Firestore REST <-> objek biasa. */
+const fsV = v => v == null ? {nullValue:null} : typeof v === 'boolean' ? {booleanValue:v}
+  : typeof v === 'number' ? (Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v})
+  : typeof v === 'string' ? {stringValue:v} : Array.isArray(v) ? {arrayValue:{values:v.map(fsV)}} : {mapValue:{fields:fsF(v)}};
+const fsF = o => { const f = {}; Object.keys(o).forEach(k => { if(o[k] !== undefined) f[k] = fsV(o[k]); }); return f; };
+const fsR = v => 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? v.doubleValue
+  : 'booleanValue' in v ? v.booleanValue : 'timestampValue' in v ? Date.parse(v.timestampValue)
+  : 'arrayValue' in v ? (v.arrayValue.values || []).map(fsR) : 'mapValue' in v ? fsO(v.mapValue.fields || {}) : null;
+const fsO = f => { const o = {}; Object.keys(f).forEach(k => { o[k] = fsR(f[k]); }); return o; };
+const fsDoc = d => d ? Object.assign(d.fields ? fsO(d.fields) : {}, {_id:d.name.split('/').pop()}) : null;
+const wUpd = (path, obj, mask, extra) => Object.assign({update:{name:FSN(path), fields:fsF(obj)}}, mask ? {updateMask:{fieldPaths:mask}} : {}, extra || {});
+const wSeen = [{fieldPath:'last_seen', setToServerValue:'REQUEST_TIME'}];
+
+/* Token siswa: akun anonim Firebase Auth (tanpa password), disimpan di perangkat. */
+let anonP = null;
+const authUrl = (m, q) => 'https://' + m + '?key=' + encodeURIComponent(FB().apiKey);
+async function tokenSiswa(paksa){
+  let a = store.get('pai2_fbanon', null);
+  if(!paksa && a && a.id && a.exp > Date.now() + 60000) return a.id;
+  if(anonP) return anonP;
+  anonP = (async () => {
+    try{
+      if(a && a.refresh){
+        const r = await fetch(authUrl('securetoken.googleapis.com/v1/token'), {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refresh)});
+        if(r.ok){ const j = await r.json(); a = {id:j.id_token, refresh:j.refresh_token, exp:Date.now() + (+j.expires_in || 3600) * 1000}; store.set('pai2_fbanon', a); return a.id; }
+      }
+      const r = await fetch(authUrl('identitytoolkit.googleapis.com/v1/accounts:signUp'), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({returnSecureToken:true})});
+      if(!r.ok) throw new Error('auth ' + r.status);
+      const j = await r.json(); a = {id:j.idToken, refresh:j.refreshToken, exp:Date.now() + (+j.expiresIn || 3600) * 1000};
+      store.set('pai2_fbanon', a); return a.id;
+    } finally { anonP = null; }
+  })();
+  return anonP;
+}
+/* Token guru: dari login email + password, disegarkan lewat refresh token (sessionStorage). */
+async function tokenGuru(){
+  if(!G) throw new Error('sesi');
+  if(G.exp > Date.now() + 60000) return G.token;
+  let ok = false;
+  try{
+    const r = await fetch(authUrl('securetoken.googleapis.com/v1/token'), {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(G.refresh || '')});
+    if(r.ok){ const j = await r.json(); G.token = j.id_token; G.refresh = j.refresh_token; G.exp = Date.now() + (+j.expires_in || 3600) * 1000; try{ sessionStorage.setItem('pai2_guru', JSON.stringify(G)); }catch(e){} ok = true; }
+  }catch(e){ throw new Error('Tidak dapat terhubung.'); }
+  if(!ok){ guruKeluar('Sesi guru berakhir. Silakan masuk lagi.'); throw new Error('sesi'); }
+  return G.token;
+}
+async function fsReq(method, path, body, who, keep){
+  const kirim = tok => { const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
+    return fetch(FS() + path, {method, signal:ctrl.signal, keepalive:!!keep, headers:{'Content-Type':'application/json', Authorization:'Bearer ' + tok}, body:body ? JSON.stringify(body) : undefined}).finally(() => clearTimeout(t)); };
+  const tok = who === 'guru' ? await tokenGuru() : await tokenSiswa();
+  let r = await kirim(tok);
+  if(r.status === 401 && who !== 'guru') r = await kirim(await tokenSiswa(true));
+  return r;
+}
+async function fsErr(r){
+  const e = new Error('HTTP ' + r.status); e.status = r.status;
+  try{ const j = await r.clone().json(); e.fsStatus = (j.error || (j[0] && j[0].error) || {}).status; }catch(x){}
+  return e;
+}
+async function fsGet(path, who){ const r = await fsReq('GET', '/' + path, null, who); if(r.status === 404) return null; if(!r.ok) throw await fsErr(r); return r.json(); }
+async function fsCommit(writes, who, keep){ const r = await fsReq('POST', ':commit', {writes}, who, keep); if(!r.ok) throw await fsErr(r); return r.json(); }
+async function fsQuery(sq, who){
+  const r = await fsReq('POST', ':runQuery', {structuredQuery:sq}, who); if(!r.ok) throw await fsErr(r);
+  const a = await r.json();
+  return {docs:a.filter(x => x.document).map(x => x.document), now:a.length && a[0].readTime ? Date.parse(a[0].readTime) : Date.now()};
+}
+const SISWA_BARU = s => ({nama:s.nama, kelas:s.kelas, absen:s.absen, online:true, total_exp:0, soal_benar:0, exp:{}, progres:{}});
+const ONLINE_DETIK = 400;       // online bila ping terakhir < 400 detik (ping dikirim tiap 4 menit)
 
 function expTotal(){ const m = store.get(kExp(), {}); return Object.keys(m).reduce((a, k) => a + (m[k] || 0), 0); }
 function levelInfo(x){
@@ -2219,7 +2289,7 @@ function expHasilHTML(g){
 function expCardHTML(){
   const tot = expTotal(), lv = levelInfo(tot), rk = store.get(kRank(), null), tunda = Object.keys(store.get(kExpQ(), {})).length;
   const sisa = lv.next != null ? (lv.next - tot) + ' EXP lagi ke level berikutnya' : 'Level tertinggi. Pertahankan!';
-  const sync = !sbAktif() ? '' : (tunda ? ` · <span title="Akan dikirim otomatis">⏳ ${tunda} soal menunggu sinkron</span>` : ' · ☁️ tersinkron');
+  const sync = !dbAktif() ? '' : (tunda ? ` · <span title="Akan dikirim otomatis">⏳ ${tunda} soal menunggu sinkron</span>` : ' · ☁️ tersinkron');
   return `<div class="card expcard"><div class="lvl"><div><small>LEVEL</small>${lv.no}</div></div>
     <div style="flex:1;min-width:190px"><b>${esc(lv.nama)}</b> · <b>${tot}</b> EXP${rk ? ' · Peringkat #' + rk.rank : ''}
     <div class="progress" style="margin:6px 0"><i style="width:${lv.pct}%"></i></div>
@@ -2227,32 +2297,76 @@ function expCardHTML(){
     <button class="btn gold" data-act="lb">🏆 Peringkat</button><button class="btn sec" data-act="lb-status">🟢 Siapa online?</button></div>`;
 }
 
+/* Tulis EXP + progres ke dokumen siswa/{id}. Baca dulu, gabungkan (hanya naik), tulis dengan
+   syarat updateTime agar tidak menimpa perubahan dari perangkat lain. */
+async function fsTulisSiswa(expQ, progQ){
+  const s = S.siswa, path = 'siswa/' + s.id;
+  for(let coba = 0; coba < 4; coba++){
+    const d = await fsGet(path), cur = d ? fsDoc(d) : null;
+    const exp = Object.assign({}, cur && cur.exp || {}), prog = Object.assign({}, cur && cur.progres || {});
+    Object.keys(expQ).forEach(qid => {
+      const Q = QID[qid]; if(!Q || (qid[0] === 'L' && babKunci(+qid.slice(1).split('-')[0]))) return;
+      const e = Math.round(EXPMAX[Q.tipe] * Math.max(0, Math.min(1, +expQ[qid] || 0)));
+      if(e > (exp[qid] || 0)) exp[qid] = e;
+    });
+    Object.keys(progQ).forEach(k => {
+      if(!/^(B([1-9]|1[01])|ASAT[12])$/.test(k) || (k[0] === 'B' && babKunci(+k.slice(1)))) return;
+      const n = Math.min(100, Math.max(0, +progQ[k].n || 0)), t = Math.max(1, Math.min(9999, Math.round(+progQ[k].t || 1))), o = prog[k];
+      prog[k] = {n:Math.max(n, o ? o.n : 0), t:Math.max(t, o ? o.t : 1)};
+    });
+    let total = 0, benar = 0;
+    Object.keys(exp).forEach(q => { const Q = QID[q]; if(!Q) return; total += exp[q]; if(exp[q] >= EXPMAX[Q.tipe]) benar++; });
+    const lama = cur ? (cur.total_exp || 0) : 0; total = Math.max(total, lama);   // EXP server tidak pernah turun
+    const naik = total > lama;
+    const w = !cur
+      ? wUpd(path, Object.assign(SISWA_BARU(s), {total_exp:total, soal_benar:benar, exp, progres:prog, exp_at:Date.now()}), null, {currentDocument:{exists:false}})
+      : wUpd(path, {exp, progres:prog, total_exp:total, soal_benar:benar, exp_at:naik ? Date.now() : cur.exp_at}, ['exp', 'progres', 'total_exp', 'soal_benar'].concat(naik ? ['exp_at'] : []), {currentDocument:{updateTime:d.updateTime}});
+    try{ await fsCommit([w]); }
+    catch(e){ if(['ABORTED', 'ALREADY_EXISTS', 'FAILED_PRECONDITION'].indexOf(e.fsStatus) >= 0) continue; throw e; }
+    S.docAda = true;
+    let rank = null; try{ rank = await fsRank(total); }catch(e){}
+    return {total, rank, exp};
+  }
+  throw new Error('bentrok');
+}
+/* Peringkat = jumlah siswa dengan EXP lebih besar + 1 (kueri hitung Firestore, murah). */
+async function fsRank(total){
+  const r = await fsReq('POST', ':runAggregationQuery', {structuredAggregationQuery:{aggregations:[{alias:'n', count:{}}],
+    structuredQuery:{from:[{collectionId:'siswa'}], where:{fieldFilter:{field:{fieldPath:'total_exp'}, op:'GREATER_THAN', value:{integerValue:String(total)}}}}}});
+  if(!r.ok) throw await fsErr(r);
+  const a = await r.json(), n = a[0] && a[0].result && a[0].result.aggregateFields && a[0].result.aggregateFields.n;
+  return n ? Number(n.integerValue) + 1 : null;
+}
+async function cekDihapus(){
+  try{ if(await fsGet('siswa_dihapus/' + S.siswa.id)) S.dihapus = true; }catch(e){}
+}
 let expFlushing = false, expRetryN = 0, expRetryT = null;
-async function expFlush(){
-  if(!sbAktif() || !S.siswa || expFlushing) return;
+async function expFlush(tandai){
+  if(!dbAktif() || !S.siswa || S.dihapus || expFlushing) return;
   expFlushing = true;
   try{
-    for(let putaran = 0; putaran < 5; putaran++){
-      const q = store.get(kExpQ(), {}), ids = Object.keys(q).slice(0, 40);
-      if(!ids.length) break;
-      const items = ids.map(id => ({id, f:q[id]}));
-      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
-      let r;
-      try{
-        r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/catat_exp', {method:'POST', signal:ctrl.signal,
-          headers:Object.assign({'Content-Type':'application/json'}, sbHead()),
-          body:JSON.stringify({p_nama:S.siswa.nama, p_kelas:S.siswa.kelas, p_absen:S.siswa.absen, p_items:items})});
-      } finally { clearTimeout(t); }
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      const q2 = store.get(kExpQ(), {}); items.forEach(it => { if(q2[it.id] === it.f) delete q2[it.id]; }); store.set(kExpQ(), q2);
-      if(j && typeof j.rank === 'number') store.set(kRank(), {rank:j.rank, total:j.total_exp});
-      cekRespons(j);
-      expRetryN = 0;
-    }
+    await sinkronIdentitas();
+    if(S.dihapus) return;
+    const q = store.get(kExpQ(), {}), pq = store.get(kProgQ(), {});
+    const eIds = Object.keys(q).slice(0, 40), pKs = Object.keys(pq).slice(0, 13);
+    if(!eIds.length && !pKs.length){ if(tandai === true) store.set(kProgSync(), true); return; }
+    const eq = {}, pp = {}; eIds.forEach(i => { eq[i] = q[i]; }); pKs.forEach(k => { pp[k] = pq[k]; });
+    const h = await fsTulisSiswa(eq, pp);
+    const q2 = store.get(kExpQ(), {}); eIds.forEach(i => { if(q2[i] === eq[i]) delete q2[i]; }); store.set(kExpQ(), q2);
+    const p2 = store.get(kProgQ(), {}); pKs.forEach(k => { const c = p2[k]; if(c && c.n === pp[k].n && c.t === pp[k].t) delete p2[k]; }); store.set(kProgQ(), p2);
+    if(tandai === true || !Object.keys(p2).length) store.set(kProgSync(), true);
+    if(h.rank != null) store.set(kRank(), {rank:h.rank, total:h.total});
+    const lok = store.get(kExp(), {}); let ubah = false;
+    Object.keys(h.exp).forEach(k => { if(QID[k] && h.exp[k] > (lok[k] || 0)){ lok[k] = h.exp[k]; ubah = true; } });
+    if(ubah) store.set(kExp(), lok);
+    expRetryN = 0;
+    if(Object.keys(q2).length || Object.keys(p2).length) setTimeout(expFlush, 50);
   }catch(e){
-    expRetryN++; clearTimeout(expRetryT);
-    if(expRetryN <= 6) expRetryT = setTimeout(expFlush, Math.min(60000, 4000 * Math.pow(2, expRetryN - 1)));
+    if(e.status === 403) await cekDihapus();
+    if(!S.dihapus){
+      expRetryN++; clearTimeout(expRetryT);
+      if(expRetryN <= 6) expRetryT = setTimeout(expFlush, Math.min(60000, 4000 * Math.pow(2, expRetryN - 1)));
+    }
   } finally {
     expFlushing = false;
     if(S.siswa && $('#v-home').classList.contains('on')) $('#h-exp').innerHTML = expCardHTML();
@@ -2262,32 +2376,68 @@ window.addEventListener('online', () => { expRetryN = 0; expFlush(); });
 
 /* =====================================================================
    PRESENSI: siswa online / offline
-   Aplikasi mengirim "ping" tiap 45 detik selama halaman terlihat. Server menganggap
-   siswa online bila ping terakhir kurang dari 100 detik. Saat tab disembunyikan, halaman
+   Aplikasi mengirim "ping" tiap 4 menit selama halaman terlihat (hemat kuota tulis Firestore).
+   Siswa dianggap online bila ping terakhir kurang dari 400 detik. Saat tab disembunyikan, halaman
    ditutup, atau siswa berganti identitas, ping "offline" dikirim. Tidak memakai realtime
    (hemat kuota sambungan); halaman Status Siswa menyegarkan diri tiap 20 detik.
    ===================================================================== */
-const PING_MS = 45000;
-let pingT = null;
-function pingKirim(online, siswa, keep){
-  const s = siswa || S.siswa;
-  if(!sbAktif() || !s) return Promise.resolve();
+const PING_MS = 240000;
+let pingT = null, idSyncAt = 0, idSyncId = '';
+/* Cocokkan identitas perangkat dengan server: dihapus guru? dipindah kelas/absen? nama diubah guru? */
+async function sinkronIdentitas(paksa){
+  if(!dbAktif() || !S.siswa) return;
+  if(!paksa && idSyncId === S.siswa.id && Date.now() - idSyncAt < 30 * 60000) return;
   try{
-    return fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/ping_siswa', {method:'POST', keepalive:!!keep,
-      headers:Object.assign({'Content-Type':'application/json'}, sbHead()),
-      body:JSON.stringify({p_nama:s.nama, p_kelas:s.kelas, p_absen:s.absen, p_online:online !== false})})
-      .then(r => keep ? null : r.json()).then(j => { if(j && s === S.siswa) cekRespons(j); }).catch(() => {});
-  }catch(e){ return Promise.resolve(); }
+    for(let hop = 0; hop < 4; hop++){
+      const id = S.siswa.id;
+      const r = await fsReq('POST', ':batchGet', {documents:[FSN('siswa/' + id), FSN('alias/' + id), FSN('siswa_dihapus/' + id)]});
+      if(!r.ok) throw await fsErr(r);
+      const mp = {}; (await r.json()).forEach(x => { if(x.found) mp[x.found.name.split('/').slice(-2).join('/')] = fsDoc(x.found); });
+      const dc = mp['siswa/' + id], al = mp['alias/' + id], dh = mp['siswa_dihapus/' + id];
+      if(dh){ S.dihapus = true; idSyncId = id; idSyncAt = Date.now(); return; }
+      S.dihapus = false;
+      if(dc){
+        S.docAda = true;
+        if(dc.nama !== S.siswa.nama){ if(dc.dikunci) cekRespons({identitas:{nama:dc.nama, kelas:dc.kelas, absen:dc.absen}}); else S.namaBaru = true; }
+        break;
+      }
+      S.docAda = false;
+      if(al && al.id_baru && al.id_baru !== id){ cekRespons({identitas:{nama:al.nama, kelas:al.kelas, absen:al.absen}}); if(S.siswa.id === id) break; continue; }
+      break;
+    }
+    idSyncId = S.siswa.id; idSyncAt = Date.now();
+  }catch(e){}
+}
+async function pingKirim(online, siswa, keep){
+  let s = siswa || S.siswa;
+  if(!dbAktif() || !s || (s === S.siswa && S.dihapus)) return;
+  const on = online !== false, utama = s === S.siswa;
+  try{
+    if(utama && !keep){ await sinkronIdentitas(); s = S.siswa; }   // identitas dapat berubah setelah sinkron
+    if(utama && S.dihapus) return;
+    const path = 'siswa/' + s.id;
+    if(utama && S.docAda !== true && !keep && on){
+      try{ await fsCommit([wUpd(path, SISWA_BARU(s), null, {currentDocument:{exists:false}, updateTransforms:wSeen})]); S.docAda = true; return; }
+      catch(e){ if(e.fsStatus !== 'ALREADY_EXISTS') throw e; S.docAda = true; }
+    }
+    const f = {online:on}, mask = ['online'];
+    if(utama && S.namaBaru){ f.nama = s.nama; mask.push('nama'); }
+    await fsCommit([wUpd(path, f, mask, {updateTransforms:wSeen})], null, keep);
+    if(utama && S.namaBaru) S.namaBaru = false;
+  }catch(e){
+    if(utama && e.status === 403) await cekDihapus();
+  }
 }
 function presensiStop(){ clearInterval(pingT); pingT = null; }
 function presensiMulai(){
   presensiStop();
-  if(!sbAktif() || !S.siswa) return;
+  if(!dbAktif() || !S.siswa) return;
+  if(S.flagId !== S.siswa.id){ S.flagId = S.siswa.id; S.dihapus = false; S.docAda = undefined; S.namaBaru = false; idSyncId = ''; }
   pingKirim(true); progSinkronAwal(); progFlush(); kunciMuat();
   pingT = setInterval(() => { if(!document.hidden){ pingKirim(true); kunciMuat(); } }, PING_MS);
 }
 document.addEventListener('visibilitychange', () => {
-  if(!S.siswa || !sbAktif()) return;
+  if(!S.siswa || !dbAktif()) return;
   if(document.hidden){ presensiStop(); pingKirim(false, null, true); } else presensiMulai();
 });
 window.addEventListener('pagehide', () => pingKirim(false, null, true));
@@ -2300,16 +2450,13 @@ const babKunci = id => KUNCI.indexOf(id) >= 0;
 function kunciSimpan(){ try{ if(S.siswa) store.set('pai2_kunci_' + S.siswa.id, KUNCI); }catch(e){} }
 function kunciMuatLokal(){ KUNCI = S.siswa ? (store.get('pai2_kunci_' + S.siswa.id, []) || []) : []; }
 async function kunciMuat(){
-  if(!sbAktif() || !S.siswa) return;
+  if(!dbAktif() || !S.siswa) return;
   const sis = S.siswa;
   try{
-    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
-    let r; try{ r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/daftar_kunci', {method:'POST', signal:ctrl.signal,
-        headers:Object.assign({'Content-Type':'application/json'}, sbHead()), body:JSON.stringify({p_kelas:sis.kelas})}); } finally { clearTimeout(t); }
-    if(!r.ok) return;
-    const j = await r.json();
-    if(sis !== S.siswa || !Array.isArray(j)) return;
-    const baru = j.map(Number).sort((a, b) => a - b);
+    const d = await fsGet('pengaturan/kunci');
+    if(sis !== S.siswa) return;
+    const o = d ? fsDoc(d) : {}, kk = kelasKey(sis.kelas);
+    const baru = [...new Set([].concat(o.ALL || [], o[kk] || []).map(Number))].sort((a, b) => a - b);
     if(JSON.stringify(baru) === JSON.stringify(KUNCI)) return;
     KUNCI = baru; kunciSimpan();
     if($('#v-home').classList.contains('on')) renderHome();
@@ -2319,13 +2466,13 @@ async function kunciMuat(){
 function babDikunci(id){ toast('🔒 Bab ' + id + ' dikunci oleh guru. Tunggu sampai guru membukanya.'); }
 
 /* =====================================================================
-   PROGRES SISWA (navbar + sinkron ke Supabase)
+   PROGRES SISWA (navbar + sinkron ke Firebase)
    Progres = bab yang latihannya sudah dikerjakan minimal sekali. "Sampai bab"
    = nomor bab terbesar yang sudah dikerjakan. Data lokal disinkronkan ke
-   Supabase (catat_progres) agar guru dapat melihatnya.
+   Firestore agar guru dapat melihatnya.
    ===================================================================== */
 const kProgQ = () => 'pai2_progq_' + S.siswa.id;      // {kunci: {n, t}} belum terkirim
-const kProgSync = () => 'pai2_progsync_' + S.siswa.id; // penanda sinkron awal
+const kProgSync = () => 'pai2_fbsync_' + S.siswa.id; // penanda sinkron awal ke Firebase
 function progresLokal(){
   const prog = store.get(kProg(), {}), total = BAB.length;
   const done = BAB.filter(b => prog[b.id]);
@@ -2357,39 +2504,24 @@ function progresModal(){
 }
 /* Antre nilai terbaik per kunci (B1..B11, ASAT1, ASAT2) lalu kirim. */
 function progAntre(kunci, nilai, tries){
-  if(!sbAktif() || !S.siswa) return;
+  if(!dbAktif() || !S.siswa) return;
   const q = store.get(kProgQ(), {}), o = q[kunci];
   q[kunci] = {n:Math.max(nilai, o ? o.n : 0), t:Math.max(tries || 1, o ? o.t : 1)};
   store.set(kProgQ(), q); progFlush();
 }
 function progSinkronAwal(){
-  if(!sbAktif() || !S.siswa || store.get(kProgSync(), false)) return;
+  if(!dbAktif() || !S.siswa || store.get(kProgSync(), false)) return;
   const g = progresLokal(), q = store.get(kProgQ(), {});
   BAB.forEach(b => { const p = g.prog[b.id]; if(p) q['B' + b.id] = {n:p.best, t:p.tries}; });
   [1, 2].forEach(sm => { const d = store.get(kAsatDone(sm), null); if(d) q['ASAT' + sm] = {n:d.nilai, t:1}; });
   store.set(kProgQ(), q);
+  // Kirim ulang seluruh EXP lokal sekali (mis. data lama dari sebelum pindah ke Firebase).
+  const eq = store.get(kExpQ(), {}), lok = store.get(kExp(), {});
+  Object.keys(lok).forEach(id => { const Q = QID[id]; if(Q && lok[id] > 0 && !(id in eq)) eq[id] = lok[id] / EXPMAX[Q.tipe]; });
+  store.set(kExpQ(), eq);
   progFlush(true);
 }
-let progFlushing = false, progRetryT = null;
-async function progFlush(tandai){
-  if(!sbAktif() || !S.siswa || progFlushing) return;
-  const q = store.get(kProgQ(), {}), ks = Object.keys(q);
-  if(!ks.length){ if(tandai) store.set(kProgSync(), true); return; }
-  progFlushing = true;
-  try{
-    const items = ks.slice(0, 13).map(k => ({k, n:q[k].n, t:q[k].t}));
-    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
-    let r; try{ r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/catat_progres', {method:'POST', signal:ctrl.signal,
-        headers:Object.assign({'Content-Type':'application/json'}, sbHead()),
-        body:JSON.stringify({p_nama:S.siswa.nama, p_kelas:S.siswa.kelas, p_absen:S.siswa.absen, p_items:items})}); } finally { clearTimeout(t); }
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    const q2 = store.get(kProgQ(), {}); items.forEach(it => { const c = q2[it.k]; if(c && c.n === it.n && c.t === it.t) delete q2[it.k]; }); store.set(kProgQ(), q2);
-    if(tandai || !Object.keys(q2).length) store.set(kProgSync(), true);
-    cekRespons(j);
-  }catch(e){ clearTimeout(progRetryT); progRetryT = setTimeout(() => progFlush(tandai), 20000); }
-  finally { progFlushing = false; }
-}
+const progFlush = tandai => expFlush(tandai);
 /* Jawaban server dapat memuat identitas terbaru (guru mengubah nama/kelas/absen). */
 function cekRespons(j){
   if(!j || !S.siswa || !j.identitas) return;
@@ -2413,7 +2545,7 @@ function pindahIdentitas(n){
       });
     }
   }catch(e){}
-  S.siswa = {nama:n.nama, absen:+n.absen, kelas:n.kelas, id:baru};
+  S.siswa = {nama:n.nama, absen:+n.absen, kelas:n.kelas, id:baru}; S.flagId = baru; S.docAda = undefined; S.namaBaru = false; S.dihapus = false;
   store.set('pai2_siswa', S.siswa);
   toast('Guru memperbarui datamu: ' + n.nama + ' · ' + n.kelas + ' · No. ' + n.absen);
   const chip = $('#chip-user'); if(chip && chip.style.display !== 'none') chip.textContent = S.siswa.nama + ' · ' + S.siswa.kelas;
@@ -2421,12 +2553,12 @@ function pindahIdentitas(n){
 }
 
 /* =====================================================================
-   LAMAN GURU (Supabase Auth + fungsi admin_* yang memeriksa email guru di server)
+   LAMAN GURU (Firebase Auth + Firestore Security Rules yang memeriksa email guru di server)
    Password tidak pernah disimpan di halaman ini. Token sesi hanya di sessionStorage.
    ===================================================================== */
 let guruKunciData = [], guruKunciScope = 'ALL';
 let guruData = [], guruDihapus = [], guruKelas = 'all', guruCari = '', guruErr = '', guruPernah = false, guruPoll = null, guruReq = 0;
-try{ const g = JSON.parse(sessionStorage.getItem('pai2_guru') || 'null'); if(g && g.token && g.exp > Date.now()) G = g; }catch(e){}
+try{ const g = JSON.parse(sessionStorage.getItem('pai2_guru') || 'null'); if(g && g.refresh) G = g; }catch(e){}
 function guruStop(){ clearInterval(guruPoll); guruPoll = null; }
 function guruLogin(){
   guruStop();
@@ -2441,29 +2573,92 @@ function guruKeluar(pesan){
   if(pesan) toast(pesan);
   guruBatal();
 }
-async function guruApi(fn, body){
-  if(!G) throw new Error('sesi');
-  const r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/' + fn, {method:'POST',
-    headers:{'Content-Type':'application/json', apikey:CONFIG.SUPABASE_KEY, Authorization:'Bearer ' + G.token}, body:JSON.stringify(body || {})});
-  if(r.status === 401){ guruKeluar('Sesi guru berakhir. Silakan masuk lagi.'); throw new Error('sesi'); }
-  let j = null; try{ j = await r.json(); }catch(e){}
-  if(!r.ok){ const m = (j && (j.message || j.error)) || ('HTTP ' + r.status); throw new Error(/tidak berwenang/.test(m) ? 'Akun ini bukan akun guru.' : m); }
-  return j;
+/* Kunci bab disimpan di dokumen pengaturan/kunci: {ALL:[2,5], VIIIA:[7], ...}. Hanya guru yang boleh menulis. */
+const kelasKey = k => k === 'ALL' ? 'ALL' : k.replace(/\s+/g, '');
+const kelasDariKey = key => key === 'ALL' ? 'ALL' : (CONFIG.KELAS.find(k => kelasKey(k) === key) || key);
+function guruMapDoc(d, now){
+  const o = fsDoc(d), det = o.last_seen != null ? Math.max(0, Math.round((now - o.last_seen) / 1000)) : null;
+  return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen, total_exp:o.total_exp || 0, soal_benar:o.soal_benar || 0,
+    online:!!o.online && det != null && det < ONLINE_DETIK, detik_lalu:det, progres:o.progres || {}, dikunci:!!o.dikunci};
+}
+let guruRaw = {};
+async function guruApi(fn, b){
+  b = b || {};
+  try{
+    switch(fn){
+      case 'is_guru':
+        await fsCommit([wUpd('pengaturan/guru_cek', {t:Date.now()})], 'guru'); return true;
+      case 'admin_daftar': {
+        const q = await fsQuery({from:[{collectionId:'siswa'}], limit:500}, 'guru');
+        guruRaw = {}; q.docs.forEach(d => { guruRaw[d.name.split('/').pop()] = d; });
+        return q.docs.map(d => guruMapDoc(d, q.now)).sort((x, y) => String(x.kelas).localeCompare(y.kelas) || x.absen - y.absen);
+      }
+      case 'admin_daftar_dihapus': {
+        const q = await fsQuery({from:[{collectionId:'siswa_dihapus'}], limit:300}, 'guru');
+        return q.docs.map(d => { const o = fsDoc(d); return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen}; });
+      }
+      case 'admin_kunci_daftar': {
+        const d = await fsGet('pengaturan/kunci', 'guru'), o = d ? fsDoc(d) : {}, out = [];
+        Object.keys(o).forEach(k => { if(k !== '_id' && Array.isArray(o[k])) o[k].forEach(bab => out.push({kelas:kelasDariKey(k), bab:+bab})); });
+        return out;
+      }
+      case 'admin_kunci_set': {
+        const d = await fsGet('pengaturan/kunci', 'guru'), o = d ? fsDoc(d) : {}; delete o._id;
+        const sk = kelasKey(b.p_kelas), ada = new Set((o[sk] || []).map(Number));
+        const babs = b.p_bab == null ? BAB.map(x => x.id) : [b.p_bab];
+        babs.forEach(x => { if(b.p_kunci) ada.add(x); else ada.delete(x); });
+        o[sk] = [...ada].sort((x, y) => x - y);
+        await fsCommit([wUpd('pengaturan/kunci', o)], 'guru'); return {ok:true};
+      }
+      case 'admin_ubah': {
+        const nid = idSiswa(b.p_kelas, b.p_absen), x = guruCari1(b.p_id);
+        if(nid === b.p_id){
+          await fsCommit([wUpd('siswa/' + b.p_id, {nama:b.p_nama, dikunci:true}, ['nama', 'dikunci'], {currentDocument:{exists:true}})], 'guru'); return true;
+        }
+        let raw = guruRaw[b.p_id]; if(!raw) raw = await fsGet('siswa/' + b.p_id, 'guru'); if(!raw) throw new Error('Data siswa tidak ditemukan.');
+        const f = Object.assign({}, raw.fields || {}, fsF({nama:b.p_nama, kelas:b.p_kelas, absen:b.p_absen, dikunci:true}));
+        await fsCommit([
+          {update:{name:FSN('siswa/' + nid), fields:f}, currentDocument:{exists:false}},
+          {delete:FSN('siswa/' + b.p_id)},
+          wUpd('alias/' + b.p_id, {id_baru:nid, nama:b.p_nama, kelas:b.p_kelas, absen:b.p_absen}),
+          {delete:FSN('alias/' + nid)}, {delete:FSN('siswa_dihapus/' + nid)}], 'guru');
+        return true;
+      }
+      case 'admin_hapus': {
+        const x = guruCari1(b.p_id) || {};
+        await fsCommit([{delete:FSN('siswa/' + b.p_id)}, wUpd('siswa_dihapus/' + b.p_id, {nama:x.nama || '', kelas:x.kelas || '', absen:x.absen || 0, waktu:Date.now()})], 'guru'); return true;
+      }
+      case 'admin_reset':
+        await fsCommit([wUpd('siswa/' + b.p_id, {exp:{}, progres:{}, total_exp:0, soal_benar:0, exp_at:0}, ['exp', 'progres', 'total_exp', 'soal_benar', 'exp_at'], {currentDocument:{exists:true}})], 'guru'); return true;
+      case 'admin_pulihkan':
+        await fsCommit([{delete:FSN('siswa_dihapus/' + b.p_id)}], 'guru'); return true;
+    }
+    throw new Error('fungsi tidak dikenal');
+  }catch(e){
+    if(e.message === 'sesi') throw e;
+    if(e.status === 403) throw new Error(fn === 'is_guru' ? 'bukan guru' : 'Akun ini bukan akun guru.');
+    if(fn === 'admin_ubah' && (e.fsStatus === 'ALREADY_EXISTS' || e.status === 409)) throw new Error('kelas dan nomor absen itu sudah dipakai siswa lain');
+    if(fn === 'admin_ubah' && e.status === 404) throw new Error('Data siswa tidak ditemukan.');
+    if(e.status && !e.fsStatus && !(e.message || '').indexOf('HTTP')) throw new Error('Gagal (' + e.message + '). Periksa koneksi lalu coba lagi.');
+    throw e;
+  }
 }
 async function guruSubmit(e){
   e.preventDefault();
   const em = $('#g-email').value.trim(), pw = $('#g-pass').value, err = $('#err-guru'), btn = $('#btn-guru-masuk');
   const tampil = m => { err.textContent = m; err.style.display = 'flex'; };
   if(!em || !pw){ tampil('Isi email dan password.'); return; }
-  if(!sbAktif()){ tampil('Supabase belum dihubungkan. Isi SUPABASE_URL dan SUPABASE_KEY pada index.html.'); return; }
+  if(!dbAktif()){ tampil('Firebase belum dihubungkan. Isi CONFIG.FIREBASE (apiKey dan projectId) pada index.html.'); return; }
   btn.disabled = true; btn.textContent = 'Memeriksa…'; err.style.display = 'none';
   try{
-    const r = await fetch(CONFIG.SUPABASE_URL + '/auth/v1/token?grant_type=password', {method:'POST',
-      headers:{'Content-Type':'application/json', apikey:CONFIG.SUPABASE_KEY}, body:JSON.stringify({email:em, password:pw})});
+    const r = await fetch(authUrl('identitytoolkit.googleapis.com/v1/accounts:signInWithPassword'), {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:em, password:pw, returnSecureToken:true})});
     const j = await r.json().catch(() => ({}));
-    if(!r.ok || !j.access_token){ tampil(r.status === 400 ? 'Email atau password salah.' : 'Gagal masuk (' + (j.msg || j.error_description || r.status) + ').'); return; }
-    G = {token:j.access_token, email:em, exp:Date.now() + Math.max(60, (j.expires_in || 3600) - 60) * 1000};
-    const ok = await guruApi('is_guru', {});
+    if(!r.ok || !j.idToken){
+      const m = (j.error && j.error.message) || '';
+      tampil(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m) ? 'Email atau password salah.' : /TOO_MANY/.test(m) ? 'Terlalu banyak percobaan. Tunggu beberapa menit.' : 'Gagal masuk (' + (m || r.status) + ').'); return; }
+    G = {token:j.idToken, refresh:j.refreshToken, email:em, exp:Date.now() + Math.max(60, +j.expiresIn || 3600) * 1000};
+    let ok = false; try{ ok = await guruApi('is_guru', {}); }catch(x){ if(x.message === 'sesi') throw x; ok = false; }
     if(ok !== true){ G = null; tampil('Akun ini tidak memiliki akses guru.'); return; }
     try{ sessionStorage.setItem('pai2_guru', JSON.stringify(G)); }catch(x){}
     $('#g-pass').value = '';
@@ -2474,7 +2669,7 @@ async function guruSubmit(e){
 function guruBuka(){
   guruKelas = 'all'; guruCari = ''; guruErr = ''; guruPernah = false;
   show('v-guru'); guruRender(); guruMuat();
-  guruStop(); guruPoll = setInterval(() => { if($('#v-guru').classList.contains('on') && !$('#ov').classList.contains('on')) guruMuat(true); }, 20000);
+  guruStop(); guruPoll = setInterval(() => { if($('#v-guru').classList.contains('on') && !$('#ov').classList.contains('on')) guruMuat(true); }, 120000);
 }
 async function guruMuat(diam){
   const my = ++guruReq;
@@ -2499,7 +2694,7 @@ function guruRender(){
   const el = $('#guru-isi'); if(!el || !$('#v-guru').classList.contains('on')) return;
   const kls = CONFIG.KELAS, cnt = k => guruData.filter(x => k === 'all' || x.kelas === k).length;
   let h = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">👩‍🏫 Laman Guru</h2><span class="live">${esc(G ? G.email : '')}</span></div>
-    <p class="muted" style="margin:4px 0 0">Kontrol penuh data siswa di Supabase (EXP, progres, status). Nilai di Google Spreadsheet diubah langsung di Spreadsheet.</p>
+    <p class="muted" style="margin:4px 0 0">Kontrol penuh data siswa di Firebase (EXP, progres, status). Nilai di Google Spreadsheet diubah langsung di Spreadsheet.</p>
     <div class="gtool"><input type="text" id="g-cari" data-chg="gcari" placeholder="Cari nama siswa…" value="${esc(guruCari)}" aria-label="Cari nama siswa">
       <button class="btn sec" data-act="g-segar" style="min-height:40px">🔄 Segarkan</button>
       <button class="btn sec" data-act="g-csv" style="min-height:40px">⬇️ CSV</button></div>
@@ -2594,12 +2789,12 @@ async function guruSimpan(id){
 }
 function guruKonfirmReset(id){
   const x = guruCari1(id); if(!x) return;
-  modal(`<h3>Reset EXP dan progres?</h3><p>EXP dan progres bab/ASAT milik <b>${esc(x.nama)}</b> (${esc(x.kelas)}, No. ${x.absen}) di Supabase akan dikosongkan. Identitas siswa tetap. Tindakan ini tidak dapat dibatalkan.</p>`,
+  modal(`<h3>Reset EXP dan progres?</h3><p>EXP dan progres bab/ASAT milik <b>${esc(x.nama)}</b> (${esc(x.kelas)}, No. ${x.absen}) di Firebase akan dikosongkan. Identitas siswa tetap. Tindakan ini tidak dapat dibatalkan.</p>`,
     [{t:'Batal', cls:'sec'}, {t:'Ya, reset', cls:'danger', fn:async () => { try{ await guruApi('admin_reset', {p_id:id}); toast('EXP dan progres direset.'); guruMuat(); }catch(e){ if(e.message !== 'sesi') toast(e.message); } }}]);
 }
 function guruKonfirmHapus(id){
   const x = guruCari1(id); if(!x) return;
-  modal(`<h3>Hapus data siswa?</h3><p>Data <b>${esc(x.nama)}</b> (${esc(x.kelas)}, No. ${x.absen}) beserta EXP, progres, dan statusnya akan dihapus dari Supabase. Perangkat siswa tidak dapat mengirim data lagi sampai Anda memulihkannya. Nilai di Google Spreadsheet tidak ikut terhapus.</p>`,
+  modal(`<h3>Hapus data siswa?</h3><p>Data <b>${esc(x.nama)}</b> (${esc(x.kelas)}, No. ${x.absen}) beserta EXP, progres, dan statusnya akan dihapus dari Firebase. Perangkat siswa tidak dapat mengirim data lagi sampai Anda memulihkannya. Nilai di Google Spreadsheet tidak ikut terhapus.</p>`,
     [{t:'Batal', cls:'sec'}, {t:'Ya, hapus', cls:'danger', fn:async () => { try{ await guruApi('admin_hapus', {p_id:id}); toast('Data siswa dihapus.'); guruMuat(); }catch(e){ if(e.message !== 'sesi') toast(e.message); } }}]);
 }
 async function guruPulih(id){
@@ -2619,9 +2814,9 @@ function guruCsv(){
 $('#form-guru').addEventListener('submit', guruSubmit);
 
 /* =====================================================================
-   LEADERBOARD (podium + daftar), realtime lewat Supabase
+   LEADERBOARD (podium + daftar), diperbarui berkala dari Firestore
    ===================================================================== */
-let lbKelas = 'all', lbData = [], lbErr = '', lbMuatPernah = false, lbLive = false, lbCh = null, lbPoll = null, sbClient = null, lbReq = 0;
+let lbKelas = 'all', lbData = [], lbErr = '', lbMuatPernah = false, lbLive = false, lbPoll = null, lbReq = 0;
 let lbTab = 'rank', stData = [], stErr = '', stPernah = false, stKelas = 'all', stReq = 0, stPoll = null;
 const inisial = n => esc(String(n || '?').trim().charAt(0).toUpperCase());
 
@@ -2634,24 +2829,6 @@ function lbBuka(tab){
 function lbGantiTab(t){
   lbTab = t === 'status' ? 'status' : 'rank';
   if(lbTab === 'status'){ stPernah = false; lbRender(); stMuat(); } else { lbRender(); lbMuat(); }
-}
-/* Daftar siswa online/offline dari fungsi daftar_status (Supabase). */
-async function stMuat(){
-  if(!sbAktif()){ stErr = 'Status siswa belum dihubungkan ke Supabase. Guru perlu mengisi SUPABASE_URL dan SUPABASE_KEY.'; stPernah = true; lbRender(); return; }
-  const my = ++stReq;
-  if(!stPernah) await pingKirim(true);        // pastikan diri sendiri tercatat online
-  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
-  try{
-    const r = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/rpc/daftar_status', {method:'POST', signal:ctrl.signal,
-      headers:Object.assign({'Content-Type':'application/json'}, sbHead()),
-      body:JSON.stringify({p_kelas:stKelas === 'all' ? null : stKelas})});
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
-    if(my !== stReq) return;
-    stData = Array.isArray(d) ? d : []; stErr = '';
-  }catch(e){ if(my !== stReq) return; stErr = 'Gagal memuat status siswa. Periksa koneksi, lalu coba lagi.'; }
-  finally { clearTimeout(t); }
-  stPernah = true; lbRender();
 }
 function waktuLalu(d){
   if(d == null) return 'belum pernah aktif';
@@ -2667,7 +2844,7 @@ function stBaris(x, me){
 }
 function stHTML(me, kelasku){
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🟢 Status Siswa</h2>${lbBadge()}</div>${lbTabs()}
-    <p class="muted" style="margin:4px 0 10px">Online berarti halaman aplikasi sedang dibuka dan terlihat dalam 100 detik terakhir.</p>
+    <p class="muted" style="margin:4px 0 10px">Online berarti halaman aplikasi sedang dibuka dan terlihat dalam 6 menit terakhir.</p>
     <div class="filters"><button class="${stKelas === 'all' ? 'on' : ''}" data-act="lb-st-kelas" data-k="all">Semua kelas</button><button class="${stKelas !== 'all' ? 'on' : ''}" data-act="lb-st-kelas" data-k="${esc(kelasku)}">Kelas saya (${esc(kelasku)})</button></div>`;
   if(!stPernah) return h + '<p class="muted" style="text-align:center;padding:30px 0">Memuat status siswa…</p>';
   if(stErr) return h + `<div class="banner warn">⚠️ <div>${esc(stErr)} <button class="btn sec" style="min-height:34px;padding:2px 12px;margin-left:6px" data-act="lb-st-ulang">Coba lagi</button></div></div>`;
@@ -2680,53 +2857,49 @@ function stHTML(me, kelasku){
   return h;
 }
 const lbTabs = () => `<div class="filters" role="tablist" style="margin-top:10px"><button class="${lbTab === 'rank' ? 'on' : ''}" data-act="lb-tab" data-t="rank">🏆 Peringkat</button><button class="${lbTab === 'status' ? 'on' : ''}" data-act="lb-tab" data-t="status">🟢 Status Siswa</button></div>`;
-async function lbMuat(){
-  if(!sbAktif()){ lbErr = 'Leaderboard belum dihubungkan ke Supabase. Guru perlu mengisi SUPABASE_URL dan SUPABASE_KEY.'; lbMuatPernah = true; lbRender(); return; }
-  const my = ++lbReq, ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
-  try{
-    let u = CONFIG.SUPABASE_URL + '/rest/v1/siswa_lb?select=id,nama,kelas,total_exp,soal_benar&total_exp=gt.0&order=total_exp.desc,updated_at.asc&limit=100';
-    if(lbKelas !== 'all') u += '&kelas=eq.' + encodeURIComponent(lbKelas);
-    const r = await fetch(u, {headers:sbHead(), signal:ctrl.signal});
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
-    if(my !== lbReq) return;
-    lbData = Array.isArray(d) ? d : []; lbErr = '';
-  }catch(e){ if(my !== lbReq) return; lbErr = 'Gagal memuat peringkat. Periksa koneksi, lalu coba lagi.'; }
-  finally { clearTimeout(t); }
-  lbMuatPernah = true; lbRender();
+/* Daftar siswa untuk peringkat & status, disimpan 30 detik agar hemat kuota baca Firestore. */
+let siswaCache = null;
+async function daftarSiswa(paksa){
+  if(!paksa && siswaCache && Date.now() - siswaCache.t < 30000) return siswaCache;
+  const q = await fsQuery({from:[{collectionId:'siswa'}], select:{fields:['nama', 'kelas', 'absen', 'total_exp', 'soal_benar', 'online', 'last_seen', 'exp_at'].map(fieldPath => ({fieldPath}))}, limit:500});
+  siswaCache = {t:Date.now(), now:q.now, rows:q.docs.map(fsDoc)};
+  return siswaCache;
 }
-function muatSbLib(){
-  if(window.supabase && window.supabase.createClient) return Promise.resolve();
-  return new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-    s.onload = ok; s.onerror = no; document.head.appendChild(s); setTimeout(no, 10000);
-  });
+async function stMuat(paksa){
+  if(!dbAktif()){ stErr = 'Status siswa belum dihubungkan ke Firebase. Guru perlu mengisi CONFIG.FIREBASE pada index.html.'; stPernah = true; lbRender(); return; }
+  const my = ++stReq;
+  if(!stPernah) await pingKirim(true);        // pastikan diri sendiri tercatat online
+  try{
+    const c = await daftarSiswa(paksa || !stPernah), skrg = c.now + (Date.now() - c.t);
+    if(my !== stReq) return;
+    stData = c.rows.filter(o => stKelas === 'all' || o.kelas === stKelas).map(o => {
+      const det = o.last_seen != null ? Math.max(0, Math.round((skrg - o.last_seen) / 1000)) : null;
+      return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen, total_exp:o.total_exp || 0, online:!!o.online && det != null && det < ONLINE_DETIK, detik_lalu:det};
+    });
+    stErr = '';
+  }catch(e){ if(my !== stReq) return; stErr = 'Gagal memuat status siswa. Periksa koneksi, lalu coba lagi.'; }
+  stPernah = true; lbRender();
+}
+async function lbMuat(paksa){
+  if(!dbAktif()){ lbErr = 'Peringkat belum dihubungkan ke Firebase. Guru perlu mengisi CONFIG.FIREBASE pada index.html.'; lbMuatPernah = true; lbRender(); return; }
+  const my = ++lbReq;
+  try{
+    const c = await daftarSiswa(paksa === true);
+    if(my !== lbReq) return;
+    lbData = c.rows.filter(o => (o.total_exp || 0) > 0 && (lbKelas === 'all' || o.kelas === lbKelas))
+      .sort((a, b) => b.total_exp - a.total_exp || (a.exp_at || 0) - (b.exp_at || 0)).slice(0, 100)
+      .map(o => ({id:o._id, nama:o.nama, kelas:o.kelas, total_exp:o.total_exp, soal_benar:o.soal_benar || 0}));
+    lbErr = '';
+  }catch(e){ if(my !== lbReq) return; lbErr = 'Gagal memuat peringkat. Periksa koneksi, lalu coba lagi.'; }
+  lbMuatPernah = true; lbRender();
 }
 function lbStart(){
   lbStop();
-  lbPoll = setInterval(lbMuat, 15000);                 // cadangan bila realtime belum tersambung
-  stPoll = setInterval(() => { if(lbTab === 'status') stMuat(); }, 20000);   // presensi tidak realtime: segarkan tiap 20 detik
-  if(!sbAktif()) return;
-  muatSbLib().then(() => {
-    if(!$('#v-lb').classList.contains('on')) return;
-    sbClient = sbClient || window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
-    let deb = null;
-    lbCh = sbClient.channel('lb-live')
-      .on('postgres_changes', {event:'*', schema:'public', table:'siswa_lb'}, () => { clearTimeout(deb); deb = setTimeout(lbMuat, 400); })
-      .subscribe(st => {
-        lbLive = st === 'SUBSCRIBED';
-        if(lbLive){ clearInterval(lbPoll); lbPoll = setInterval(lbMuat, 60000); }
-        const b = $('#lb-live'); if(b) b.outerHTML = lbBadge();
-      });
-  }).catch(() => {});
+  lbPoll = setInterval(() => { if(lbTab === 'rank') lbMuat(); }, 60000);
+  stPoll = setInterval(() => { if(lbTab === 'status') stMuat(); }, 60000);
 }
-function lbStop(){
-  clearInterval(lbPoll); lbPoll = null; clearInterval(stPoll); stPoll = null;
-  if(lbCh && sbClient){ try{ sbClient.removeChannel(lbCh); }catch(e){} }
-  lbCh = null; lbLive = false;
-}
-const lbBadge = () => lbTab === 'status' ? '<span id="lb-live" class="live">● Segar tiap 20 detik</span>' : `<span id="lb-live" class="live ${lbLive ? 'on' : ''}">● ${lbLive ? 'Realtime' : 'Segar otomatis'}</span>`;
+function lbStop(){ clearInterval(lbPoll); lbPoll = null; clearInterval(stPoll); stPoll = null; }
+const lbBadge = () => '<span id="lb-live" class="live">● Segar tiap 60 detik</span>';
 function lbPodium(top){
   const slot = (rank, cls, medali) => {
     const x = top[rank - 1];
@@ -3116,9 +3289,9 @@ const ACT = {
   'lb-status': () => lbBuka('status'),
   'lb-tab': d => lbGantiTab(d.t),
   'lb-st-kelas': d => { stKelas = d.k; stPernah = false; lbRender(); stMuat(); },
-  'lb-st-ulang': () => { stPernah = false; lbRender(); stMuat(); },
+  'lb-st-ulang': () => { stPernah = false; lbRender(); stMuat(true); },
   'lb-kelas': d => { lbKelas = d.k; lbMuatPernah = false; lbRender(); lbMuat(); },
-  'lb-ulang': () => { lbMuatPernah = false; lbRender(); lbMuat(); },
+  'lb-ulang': () => { lbMuatPernah = false; lbRender(); lbMuat(true); },
   'bab': d => bukaBab(+d.id),
   'bab-kunci': d => babDikunci(+d.id),
   'g-kunci': d => guruKunciToggle(d),
