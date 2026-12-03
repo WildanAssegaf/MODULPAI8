@@ -280,6 +280,7 @@ details.gdh summary{cursor:pointer;font-weight:700;color:var(--g1);padding:8px 0
 .gk-grid button.on{background:var(--chip-bg);border-color:var(--b-gold);color:var(--tag-ink)}
 .gk-grid button.on small{color:var(--tag-ink)}
 .gk-grid button[disabled]{border-style:dashed;cursor:not-allowed}
+small.akt{display:block;color:var(--g1);font-weight:600}
 @media print{header.top,.actions,.filters,.timer,.btn,.crumb,#kirim-asat,#kirim-lat{display:none!important}body{background:var(--card)}.card,.rv{box-shadow:none;break-inside:avoid}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -439,8 +440,9 @@ const CONFIG = {
   MAKS_ABSEN: 40,
   // Firebase (Firestore + Authentication) untuk EXP, peringkat, status online, progres, dan laman guru.
   // apiKey Firebase untuk aplikasi web BUKAN rahasia; keamanan dijaga Firestore Security Rules (lihat firestore.rules).
-  // Isi dari Firebase console > Project settings > Your apps > Web app. Kosongkan untuk mematikan fitur online.
-  FIREBASE: {apiKey: "AIzaSyBBB_aQM4grAz2Ad0FckFC_7IujWMD-UPA", projectId: "modulpai8"}
+  // Isi dari Firebase console > Project settings > Your apps > Web app. databaseURL: Build > Realtime Database (untuk status online dan aktivitas siswa).
+  // Kosongkan untuk mematikan fitur online.
+  FIREBASE: {apiKey: "AIzaSyBBB_aQM4grAz2Ad0FckFC_7IujWMD-UPA", projectId: "modulpai8", databaseURL: "https://modulpai8-default-rtdb.asia-southeast1.firebasedatabase.app/"}
 };
 
 /* =====================================================================
@@ -2254,8 +2256,105 @@ async function fsQuery(sq, who){
   const a = await r.json();
   return {docs:a.filter(x => x.document).map(x => x.document), now:a.length && a[0].readTime ? Date.parse(a[0].readTime) : Date.now()};
 }
-const SISWA_BARU = s => ({nama:s.nama, kelas:s.kelas, absen:s.absen, online:true, total_exp:0, soal_benar:0, exp:{}, progres:{}});
-const ONLINE_DETIK = 400;       // online bila ping terakhir < 400 detik (ping dikirim tiap 4 menit)
+const SISWA_BARU = s => ({nama:s.nama, kelas:s.kelas, absen:s.absen, total_exp:0, soal_benar:0, exp:{}, progres:{}});
+/* =====================================================================
+   KEHADIRAN REALTIME (Firebase Realtime Database lewat REST + EventSource, tanpa SDK)
+   Setiap siswa menulis simpul presence/{id} = {n:nama, k:kelas, a:aktivitas, o:online, t:waktu server}
+   tiap 30 detik dan setiap aktivitasnya berganti. Guru dan tab Status Siswa membuka aliran
+   (stream) yang mendorong perubahan langsung. Online = ada denyut dalam 75 detik terakhir.
+   ===================================================================== */
+const rtdbAktif = () => /^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)\/?$/.test(FB().databaseURL || '');
+const RT = p => FB().databaseURL.replace(/\/$/, '') + p;
+const HADIR_MS = 30000, ONLINE_DETIK = 75;
+let RTOFF = null, rtBeat = 0, aktTerakhir = '';
+async function rtReq(method, path, body, who, keep){
+  const kirim = tok => { const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 15000);
+    return fetch(RT(path + '.json?auth=' + encodeURIComponent(tok)), {method, signal:ctrl.signal, keepalive:!!keep, headers:{'Content-Type':'text/plain'}, body:body === undefined ? undefined : JSON.stringify(body)}).finally(() => clearTimeout(t)); };
+  const tok = who === 'guru' ? await tokenGuru() : await tokenSiswa();
+  let r = await kirim(tok);
+  if(r.status === 401 && who !== 'guru') r = await kirim(await tokenSiswa(true));
+  return r;
+}
+/* Apa yang sedang dikerjakan siswa, dibaca dari layar aktif. */
+function aktivitasSaya(){
+  const v = document.querySelector('.view.on'), id = v ? v.id : '';
+  if(id === 'v-lat' && L) return L.selesai ? 'Melihat hasil latihan Bab ' + L.bab : 'Latihan Bab ' + L.bab + ' · soal ' + (L.idx + 1) + '/' + L.qs.length;
+  if(id === 'v-lat-hasil' && L) return 'Melihat hasil latihan Bab ' + L.bab;
+  if(id === 'v-bab' && S.babAktif) return 'Membaca materi Bab ' + S.babAktif;
+  if(id === 'v-asat' && A) return 'ASAT Semester ' + (A.sem || 1) + ' · soal ' + (A.cur + 1) + '/' + A.order.length;
+  if(id === 'v-asat-intro') return 'Membaca petunjuk ASAT';
+  if(id === 'v-asat-hasil') return 'Melihat hasil ASAT';
+  if(id === 'v-lb') return 'Melihat peringkat';
+  return 'Di beranda';
+}
+async function rtdbHadir(s, on, keep){
+  const t0 = Date.now(), a = on ? aktivitasSaya() : 'Offline';
+  if(on) aktTerakhir = a;
+  const r = await rtReq('PUT', '/presence/' + s.id, {n:s.nama, k:s.kelas, a, o:on, t:{'.sv':'timestamp'}}, 'siswa', keep);
+  if(!r.ok){ const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+  if(!keep && (RTOFF === null || ++rtBeat % 20 === 0)){
+    const r2 = await rtReq('GET', '/presence/' + s.id + '/t', undefined, 'siswa');
+    if(r2.ok){ const T = await r2.json(); if(typeof T === 'number') RTOFF = T - (t0 + Date.now()) / 2; }
+  }
+}
+/* Selisih jam perangkat guru dengan jam server (agar "online" akurat walau jam ponsel salah). */
+async function rtdbOffsetGuru(){
+  const t0 = Date.now(), r = await rtReq('PUT', '/waktu/guru', {'.sv':'timestamp'}, 'guru');
+  if(!r.ok) return;
+  const r2 = await rtReq('GET', '/waktu/guru', undefined, 'guru');
+  if(r2.ok){ const T = await r2.json(); if(typeof T === 'number') RTOFF = T - (t0 + Date.now()) / 2; }
+}
+async function rtdbHapusHadir(id){ if(!rtdbAktif()) return; try{ await rtReq('DELETE', '/presence/' + id, undefined, 'guru'); }catch(e){} }
+
+let PRES = {}, presEs = null, presWho = null, presGen = 0, presRetry = null, presTimer = null, presDirty = null, presLive = false;
+function presSet(path, val){
+  const seg = path.split('/').filter(Boolean);
+  if(!seg.length){ PRES = val && typeof val === 'object' ? val : {}; return; }
+  let o = PRES;
+  for(let i = 0; i < seg.length - 1; i++){ if(!o[seg[i]] || typeof o[seg[i]] !== 'object') o[seg[i]] = {}; o = o[seg[i]]; }
+  const k = seg[seg.length - 1]; if(val === null || val === undefined) delete o[k]; else o[k] = val;
+}
+function presInfo(id){
+  const p = PRES[id];
+  if(!p || typeof p.t !== 'number') return {online:false, detik:null, a:''};
+  const detik = Math.max(0, Math.round((Date.now() + (RTOFF || 0) - p.t) / 1000)), on = p.o !== false && detik < ONLINE_DETIK;
+  return {online:on, detik, a:on ? String(p.a || '') : ''};
+}
+function presTampil(){
+  if($('#v-lb').classList.contains('on') && lbTab === 'status'){ stHitung(); lbRender(); }
+  if($('#v-guru').classList.contains('on') && !$('#ov').classList.contains('on') && guruPernah && !guruErr && $('#guru-list')) guruRenderList();
+}
+function presRender(){ if(presDirty) return; presDirty = setTimeout(() => { presDirty = null; presTampil(); }, 400); }
+function presStart(who){
+  presStop(); if(!rtdbAktif()) return;
+  presWho = who; presBuka(); presTimer = setInterval(presTampil, 10000);   // memperbarui "online" tanpa menunggu kejadian
+}
+function presStop(who){
+  if(who && presWho !== who) return;
+  presGen++; presWho = null; presLive = false; clearTimeout(presRetry); clearInterval(presTimer); presTimer = null;
+  if(presEs){ try{ presEs.close(); }catch(e){} presEs = null; }
+  PRES = {};
+}
+async function presBuka(){
+  const my = ++presGen, who = presWho;
+  try{
+    const tok = who === 'guru' ? await tokenGuru() : await tokenSiswa();
+    if(my !== presGen) return;
+    const r = await fetch(RT('/presence.json?auth=' + encodeURIComponent(tok)));
+    if(r.ok){ PRES = (await r.json()) || {}; }
+    if(my !== presGen) return;
+    if(RTOFF === null){ if(who === 'guru') await rtdbOffsetGuru(); else if(S.siswa && !S.dihapus) await rtdbHadir(S.siswa, true); }
+    if(my !== presGen) return;
+    presTampil();
+    if(typeof EventSource === 'undefined'){ presRetry = setTimeout(presBuka, 15000); return; }   // cadangan: ambil ulang tiap 15 detik
+    const es = new EventSource(RT('/presence.json?auth=' + encodeURIComponent(tok))); presEs = es;
+    const hidup = () => { if(!presLive){ presLive = true; const b = $('#lb-live'); if(b) b.outerHTML = lbBadge(); } };
+    es.addEventListener('put', e => { try{ const m = JSON.parse(e.data); presSet(m.path, m.data); hidup(); presRender(); }catch(x){} });
+    es.addEventListener('patch', e => { try{ const m = JSON.parse(e.data); Object.keys(m.data || {}).forEach(k => presSet((m.path === '/' ? '' : m.path) + '/' + k, m.data[k])); hidup(); presRender(); }catch(x){} });
+    es.addEventListener('auth_revoked', () => { es.close(); if(presEs === es) presEs = null; presRetry = setTimeout(presBuka, 1000); });
+    es.onerror = () => { if(presEs !== es) return; es.close(); presEs = null; presLive = false; presRetry = setTimeout(presBuka, 8000); };
+  }catch(e){ if(my === presGen) presRetry = setTimeout(presBuka, 10000); }
+}
 
 function expTotal(){ const m = store.get(kExp(), {}); return Object.keys(m).reduce((a, k) => a + (m[k] || 0), 0); }
 function levelInfo(x){
@@ -2376,13 +2475,12 @@ window.addEventListener('online', () => { expRetryN = 0; expFlush(); });
 
 /* =====================================================================
    PRESENSI: siswa online / offline
-   Aplikasi mengirim "ping" tiap 4 menit selama halaman terlihat (hemat kuota tulis Firestore).
-   Siswa dianggap online bila ping terakhir kurang dari 400 detik. Saat tab disembunyikan, halaman
+   Aplikasi mengirim denyut tiap 30 detik (dan saat aktivitas berganti) ke Realtime Database.
+   Siswa dianggap online bila denyut terakhir kurang dari 75 detik. Saat tab disembunyikan, halaman
    ditutup, atau siswa berganti identitas, ping "offline" dikirim. Tidak memakai realtime
    (hemat kuota sambungan); halaman Status Siswa menyegarkan diri tiap 20 detik.
    ===================================================================== */
-const PING_MS = 240000;
-let pingT = null, idSyncAt = 0, idSyncId = '';
+let pingT = null, aktT = null, idSyncAt = 0, idSyncId = '';
 /* Cocokkan identitas perangkat dengan server: dihapus guru? dipindah kelas/absen? nama diubah guru? */
 async function sinkronIdentitas(paksa){
   if(!dbAktif() || !S.siswa) return;
@@ -2408,33 +2506,36 @@ async function sinkronIdentitas(paksa){
     idSyncId = S.siswa.id; idSyncAt = Date.now();
   }catch(e){}
 }
+/* Buat dokumen siswa bila belum ada (agar tampil di daftar guru) dan simpan nama baru bila dikoreksi. */
+async function pastikanDoc(){
+  const s = S.siswa;
+  if(S.docAda !== true){
+    try{ await fsCommit([wUpd('siswa/' + s.id, SISWA_BARU(s), null, {currentDocument:{exists:false}})]); S.docAda = true; }
+    catch(e){ if(e.fsStatus !== 'ALREADY_EXISTS') throw e; S.docAda = true; }
+  }else if(S.namaBaru){
+    await fsCommit([wUpd('siswa/' + s.id, {nama:s.nama}, ['nama'])]); S.namaBaru = false;
+  }
+}
+/* Denyut kehadiran. online=false dikirim saat tab disembunyikan atau halaman ditutup. */
 async function pingKirim(online, siswa, keep){
   let s = siswa || S.siswa;
   if(!dbAktif() || !s || (s === S.siswa && S.dihapus)) return;
   const on = online !== false, utama = s === S.siswa;
   try{
-    if(utama && !keep){ await sinkronIdentitas(); s = S.siswa; }   // identitas dapat berubah setelah sinkron
-    if(utama && S.dihapus) return;
-    const path = 'siswa/' + s.id;
-    if(utama && S.docAda !== true && !keep && on){
-      try{ await fsCommit([wUpd(path, SISWA_BARU(s), null, {currentDocument:{exists:false}, updateTransforms:wSeen})]); S.docAda = true; return; }
-      catch(e){ if(e.fsStatus !== 'ALREADY_EXISTS') throw e; S.docAda = true; }
-    }
-    const f = {online:on}, mask = ['online'];
-    if(utama && S.namaBaru){ f.nama = s.nama; mask.push('nama'); }
-    await fsCommit([wUpd(path, f, mask, {updateTransforms:wSeen})], null, keep);
-    if(utama && S.namaBaru) S.namaBaru = false;
-  }catch(e){
-    if(utama && e.status === 403) await cekDihapus();
-  }
+    if(utama && !keep){ await sinkronIdentitas(); s = S.siswa; if(S.dihapus) return; if(on) await pastikanDoc(); }
+    if(rtdbAktif()) await rtdbHadir(s, on, keep);
+  }catch(e){ if(utama && e.status === 403) await cekDihapus(); }
 }
-function presensiStop(){ clearInterval(pingT); pingT = null; }
+function cekAktivitas(){ if(!document.hidden && S.siswa && aktivitasSaya() !== aktTerakhir) pingKirim(true); }
+function presensiStop(){ clearInterval(pingT); pingT = null; clearInterval(aktT); aktT = null; clearInterval(kunciT); kunciT = null; }
 function presensiMulai(){
   presensiStop();
   if(!dbAktif() || !S.siswa) return;
   if(S.flagId !== S.siswa.id){ S.flagId = S.siswa.id; S.dihapus = false; S.docAda = undefined; S.namaBaru = false; idSyncId = ''; }
   pingKirim(true); progSinkronAwal(); progFlush(); kunciMuat();
-  pingT = setInterval(() => { if(!document.hidden){ pingKirim(true); kunciMuat(); } }, PING_MS);
+  pingT = setInterval(() => { if(!document.hidden) pingKirim(true); }, HADIR_MS);
+  aktT = setInterval(cekAktivitas, 4000);
+  kunciT = setInterval(() => { if(!document.hidden) kunciMuat(); }, 240000);
 }
 document.addEventListener('visibilitychange', () => {
   if(!S.siswa || !dbAktif()) return;
@@ -2559,7 +2660,7 @@ function pindahIdentitas(n){
 let guruKunciData = [], guruKunciScope = 'ALL';
 let guruData = [], guruDihapus = [], guruKelas = 'all', guruCari = '', guruErr = '', guruPernah = false, guruPoll = null, guruReq = 0;
 try{ const g = JSON.parse(sessionStorage.getItem('pai2_guru') || 'null'); if(g && g.refresh) G = g; }catch(e){}
-function guruStop(){ clearInterval(guruPoll); guruPoll = null; }
+function guruStop(){ clearInterval(guruPoll); guruPoll = null; presStop('guru'); }
 function guruLogin(){
   guruStop();
   if(G){ guruBuka(); return; }
@@ -2577,9 +2678,9 @@ function guruKeluar(pesan){
 const kelasKey = k => k === 'ALL' ? 'ALL' : k.replace(/\s+/g, '');
 const kelasDariKey = key => key === 'ALL' ? 'ALL' : (CONFIG.KELAS.find(k => kelasKey(k) === key) || key);
 function guruMapDoc(d, now){
-  const o = fsDoc(d), det = o.last_seen != null ? Math.max(0, Math.round((now - o.last_seen) / 1000)) : null;
+  const o = fsDoc(d), det = null;
   return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen, total_exp:o.total_exp || 0, soal_benar:o.soal_benar || 0,
-    online:!!o.online && det != null && det < ONLINE_DETIK, detik_lalu:det, progres:o.progres || {}, dikunci:!!o.dikunci};
+    online:false, detik_lalu:null, progres:o.progres || {}, dikunci:!!o.dikunci};
 }
 let guruRaw = {};
 async function guruApi(fn, b){
@@ -2622,11 +2723,12 @@ async function guruApi(fn, b){
           {delete:FSN('siswa/' + b.p_id)},
           wUpd('alias/' + b.p_id, {id_baru:nid, nama:b.p_nama, kelas:b.p_kelas, absen:b.p_absen}),
           {delete:FSN('alias/' + nid)}, {delete:FSN('siswa_dihapus/' + nid)}], 'guru');
-        return true;
+        await rtdbHapusHadir(b.p_id); return true;
       }
       case 'admin_hapus': {
         const x = guruCari1(b.p_id) || {};
-        await fsCommit([{delete:FSN('siswa/' + b.p_id)}, wUpd('siswa_dihapus/' + b.p_id, {nama:x.nama || '', kelas:x.kelas || '', absen:x.absen || 0, waktu:Date.now()})], 'guru'); return true;
+        await fsCommit([{delete:FSN('siswa/' + b.p_id)}, wUpd('siswa_dihapus/' + b.p_id, {nama:x.nama || '', kelas:x.kelas || '', absen:x.absen || 0, waktu:Date.now()})], 'guru');
+        await rtdbHapusHadir(b.p_id); return true;
       }
       case 'admin_reset':
         await fsCommit([wUpd('siswa/' + b.p_id, {exp:{}, progres:{}, total_exp:0, soal_benar:0, exp_at:0}, ['exp', 'progres', 'total_exp', 'soal_benar', 'exp_at'], {currentDocument:{exists:true}})], 'guru'); return true;
@@ -2670,6 +2772,7 @@ function guruBuka(){
   guruKelas = 'all'; guruCari = ''; guruErr = ''; guruPernah = false;
   show('v-guru'); guruRender(); guruMuat();
   guruStop(); guruPoll = setInterval(() => { if($('#v-guru').classList.contains('on') && !$('#ov').classList.contains('on')) guruMuat(true); }, 120000);
+  presStart('guru');
 }
 async function guruMuat(diam){
   const my = ++guruReq;
@@ -2709,23 +2812,23 @@ function guruRenderList(){
   const box = $('#guru-list'); if(!box) return;
   const q = guruCari.trim().toLowerCase();
   const rows = guruData.filter(x => (guruKelas === 'all' || x.kelas === guruKelas) && (!q || String(x.nama).toLowerCase().includes(q)));
-  const on = rows.filter(x => x.online).length, rata = rows.length ? Math.round(rows.reduce((a, x) => a + guruHitung(x).pct, 0) / rows.length) : 0;
+  const on = rows.filter(x => presInfo(x.id).online).length, rata = rows.length ? Math.round(rows.reduce((a, x) => a + guruHitung(x).pct, 0) / rows.length) : 0;
   let h = `<div class="stat"><div><b>${rows.length}</b><small>Siswa</small></div><div><b>${on}</b><small>Online</small></div><div><b>${rata}%</b><small>Rata-rata progres</small></div><div><b>${rows.filter(x => guruHitung(x).a1 != null || guruHitung(x).a2 != null).length}</b><small>Sudah ASAT</small></div></div>`;
   if(!rows.length){ box.innerHTML = h + '<p class="muted" style="text-align:center;padding:24px 0">Tidak ada siswa yang cocok.</p>'; return; }
   CONFIG.KELAS.filter(k => rows.some(x => x.kelas === k)).forEach(k => {
-    const g = rows.filter(x => x.kelas === k), o = g.filter(x => x.online).length, r = Math.round(g.reduce((a, x) => a + guruHitung(x).pct, 0) / g.length);
+    const g = rows.filter(x => x.kelas === k), o = g.filter(x => presInfo(x.id).online).length, r = Math.round(g.reduce((a, x) => a + guruHitung(x).pct, 0) / g.length);
     h += `<h3 class="gkelas">${esc(k)} <small>${g.length} siswa · ${o} online · rata-rata progres ${r}%</small></h3>` + g.map(guruBaris).join('');
   });
   box.innerHTML = h;
 }
 function guruBaris(x){
-  const c = guruHitung(x), lv = levelInfo(x.total_exp || 0);
+  const c = guruHitung(x), lv = levelInfo(x.total_exp || 0), pi = presInfo(x.id);
   const bab = BAB.map(b => { const p = c.pr['B' + b.id]; return `<span class="bb ${p ? 'on' : ''}" title="Bab ${b.id}${p ? ': nilai ' + fmt(p.n) + ', ' + p.t + 'x' : ': belum'}">${b.id}</span>`; }).join('') +
     [1, 2].map(sm => { const v = sm === 1 ? c.a1 : c.a2; return `<span class="bb ${v != null ? 'as' : ''}" title="ASAT Semester ${sm}${v != null ? ': ' + fmt(v) : ': belum'}">S${sm}${v != null ? ' ' + fmt(v) : ''}</span>`; }).join('');
-  const st = x.online ? 'Online' : (x.detik_lalu == null ? 'Belum pernah aktif' : 'Terakhir aktif ' + waktuLalu(x.detik_lalu));
-  return `<div class="gr"><div class="gr-top"><span class="dot ${x.online ? 'on' : ''}" role="img" aria-label="${x.online ? 'Online' : 'Offline'}"></span><b>${esc(x.nama)}</b><small>No. ${x.absen}</small><span class="gr-exp">Lv ${lv.no} · ${x.total_exp || 0} EXP</span></div>
+  const st = pi.online ? 'Online' : (pi.detik == null ? 'Belum pernah aktif' : 'Terakhir aktif ' + waktuLalu(pi.detik));
+  return `<div class="gr"><div class="gr-top"><span class="dot ${pi.online ? 'on' : ''}" role="img" aria-label="${pi.online ? 'Online' : 'Offline'}"></span><b>${esc(x.nama)}</b><small>No. ${x.absen}</small><span class="gr-exp">Lv ${lv.no} · ${x.total_exp || 0} EXP</span></div>
     <div class="progress"><i style="width:${c.pct}%"></i></div>
-    <div class="gr-info">${c.terakhir ? 'Sampai Bab ' + c.terakhir : 'Belum mulai'} · ${c.sel.length}/${BAB.length} bab (${c.pct}%) · ${st}</div>
+    <div class="gr-info">${c.terakhir ? 'Sampai Bab ' + c.terakhir : 'Belum mulai'} · ${c.sel.length}/${BAB.length} bab (${c.pct}%) · ${st}</div>${pi.online && pi.a ? `<div class="gr-info akt">📍 Sedang: ${esc(pi.a)}</div>` : ''}
     <div class="gr-bab" aria-label="Bab selesai">${bab}</div>
     <div class="gr-act"><button class="btn sec" data-act="g-edit" data-id="${esc(x.id)}">✏️ Edit</button><button class="btn danger" data-act="g-hapus" data-id="${esc(x.id)}">🗑️ Hapus</button></div></div>`;
 }
@@ -2806,7 +2909,7 @@ function guruCsv(){
   const aman = v => { let t = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const kol = ['Kelas', 'Absen', 'Nama', 'EXP', 'Bab_selesai', 'Bab_terakhir', 'Progres_persen'].concat(BAB.map(b => 'Bab' + b.id), ['ASAT_S1', 'ASAT_S2', 'Status']);
   const baris = sel.map(x => { const c = guruHitung(x);
-    return [x.kelas, x.absen, x.nama, x.total_exp, c.sel.length, c.terakhir, c.pct].concat(BAB.map(b => c.pr['B' + b.id] ? c.pr['B' + b.id].n : ''), [c.a1 == null ? '' : c.a1, c.a2 == null ? '' : c.a2, x.online ? 'Online' : 'Offline']).map(aman).join(','); });
+    return [x.kelas, x.absen, x.nama, x.total_exp, c.sel.length, c.terakhir, c.pct].concat(BAB.map(b => c.pr['B' + b.id] ? c.pr['B' + b.id].n : ''), [c.a1 == null ? '' : c.a1, c.a2 == null ? '' : c.a2, presInfo(x.id).online ? 'Online' : 'Offline']).map(aman).join(','); });
   const blob = new Blob(['﻿' + [kol.map(aman).join(',')].concat(baris).join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'data-siswa' + (guruKelas === 'all' ? '' : '-' + guruKelas.replace(' ', '')) + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -2828,7 +2931,7 @@ function lbBuka(tab){
 }
 function lbGantiTab(t){
   lbTab = t === 'status' ? 'status' : 'rank';
-  if(lbTab === 'status'){ stPernah = false; lbRender(); stMuat(); } else { lbRender(); lbMuat(); }
+  if(lbTab === 'status'){ stPernah = false; lbRender(); stMuat(); presStart('siswa'); } else { presStop('siswa'); lbRender(); lbMuat(); }
 }
 function waktuLalu(d){
   if(d == null) return 'belum pernah aktif';
@@ -2840,11 +2943,11 @@ function waktuLalu(d){
 function stBaris(x, me){
   const st = x.online ? 'Online' : (x.detik_lalu == null ? 'Belum pernah aktif' : 'Terakhir aktif ' + waktuLalu(x.detik_lalu));
   return `<li class="lbrow ${x.id === me ? 'me' : ''}"><span class="dot ${x.online ? 'on' : ''}" role="img" aria-label="${x.online ? 'Online' : 'Offline'}"></span><span class="av">${inisial(x.nama)}</span>
-    <span class="nm">${esc(x.nama)}${x.id === me ? ' <b>(kamu)</b>' : ''}<small>${esc(x.kelas)} · No. ${x.absen} · ${st}</small></span></li>`;
+    <span class="nm">${esc(x.nama)}${x.id === me ? ' <b>(kamu)</b>' : ''}<small>${esc(x.kelas)} · No. ${x.absen} · ${st}</small>${x.online && x.aktivitas ? `<small class="akt">📍 ${esc(x.aktivitas)}</small>` : ''}</span></li>`;
 }
 function stHTML(me, kelasku){
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🟢 Status Siswa</h2>${lbBadge()}</div>${lbTabs()}
-    <p class="muted" style="margin:4px 0 10px">Online berarti halaman aplikasi sedang dibuka dan terlihat dalam 6 menit terakhir.</p>
+    <p class="muted" style="margin:4px 0 10px">Online berarti halaman aplikasi sedang dibuka. Tampil juga yang sedang dikerjakan siswa.</p>
     <div class="filters"><button class="${stKelas === 'all' ? 'on' : ''}" data-act="lb-st-kelas" data-k="all">Semua kelas</button><button class="${stKelas !== 'all' ? 'on' : ''}" data-act="lb-st-kelas" data-k="${esc(kelasku)}">Kelas saya (${esc(kelasku)})</button></div>`;
   if(!stPernah) return h + '<p class="muted" style="text-align:center;padding:30px 0">Memuat status siswa…</p>';
   if(stErr) return h + `<div class="banner warn">⚠️ <div>${esc(stErr)} <button class="btn sec" style="min-height:34px;padding:2px 12px;margin-left:6px" data-act="lb-st-ulang">Coba lagi</button></div></div>`;
@@ -2865,18 +2968,23 @@ async function daftarSiswa(paksa){
   siswaCache = {t:Date.now(), now:q.now, rows:q.docs.map(fsDoc)};
   return siswaCache;
 }
+/* Susun daftar status: nama dari Firestore (cache), online dan aktivitas dari Realtime Database. */
+function stHitung(){
+  const rows = siswaCache ? siswaCache.rows.slice() : [], ada = new Set(rows.map(o => o._id));
+  Object.keys(PRES).forEach(id => { const p = PRES[id]; if(!ada.has(id) && p && p.n) rows.push({_id:id, nama:p.n, kelas:p.k, absen:+id.split('-')[1] || 0, total_exp:0}); });
+  stData = rows.filter(o => stKelas === 'all' || o.kelas === stKelas).map(o => {
+    const pi = presInfo(o._id);
+    return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen, total_exp:o.total_exp || 0, online:pi.online, detik_lalu:pi.detik, aktivitas:pi.a};
+  });
+}
 async function stMuat(paksa){
-  if(!dbAktif()){ stErr = 'Status siswa belum dihubungkan ke Firebase. Guru perlu mengisi CONFIG.FIREBASE pada index.html.'; stPernah = true; lbRender(); return; }
+  if(!dbAktif() || !rtdbAktif()){ stErr = 'Status online belum dihubungkan. Guru perlu mengisi CONFIG.FIREBASE (apiKey, projectId, databaseURL) pada index.html.'; stPernah = true; lbRender(); return; }
   const my = ++stReq;
   if(!stPernah) await pingKirim(true);        // pastikan diri sendiri tercatat online
   try{
-    const c = await daftarSiswa(paksa || !stPernah), skrg = c.now + (Date.now() - c.t);
+    await daftarSiswa(paksa || !stPernah);
     if(my !== stReq) return;
-    stData = c.rows.filter(o => stKelas === 'all' || o.kelas === stKelas).map(o => {
-      const det = o.last_seen != null ? Math.max(0, Math.round((skrg - o.last_seen) / 1000)) : null;
-      return {id:o._id, nama:o.nama, kelas:o.kelas, absen:o.absen, total_exp:o.total_exp || 0, online:!!o.online && det != null && det < ONLINE_DETIK, detik_lalu:det};
-    });
-    stErr = '';
+    stErr = ''; stHitung();
   }catch(e){ if(my !== stReq) return; stErr = 'Gagal memuat status siswa. Periksa koneksi, lalu coba lagi.'; }
   stPernah = true; lbRender();
 }
@@ -2896,10 +3004,11 @@ async function lbMuat(paksa){
 function lbStart(){
   lbStop();
   lbPoll = setInterval(() => { if(lbTab === 'rank') lbMuat(); }, 60000);
-  stPoll = setInterval(() => { if(lbTab === 'status') stMuat(); }, 60000);
+  stPoll = setInterval(() => { if(lbTab === 'status') stMuat(); }, 60000);   // nama baru dari Firestore; online/aktivitas lewat aliran realtime
+  if(lbTab === 'status') presStart('siswa');
 }
-function lbStop(){ clearInterval(lbPoll); lbPoll = null; clearInterval(stPoll); stPoll = null; }
-const lbBadge = () => '<span id="lb-live" class="live">● Segar tiap 60 detik</span>';
+const lbBadge = () => lbTab === 'status' && presLive ? '<span id="lb-live" class="live on">● Realtime</span>' : '<span id="lb-live" class="live">● Segar tiap 60 detik</span>';
+function lbStop(){ clearInterval(lbPoll); lbPoll = null; clearInterval(stPoll); stPoll = null; presStop('siswa'); }
 function lbPodium(top){
   const slot = (rank, cls, medali) => {
     const x = top[rank - 1];
