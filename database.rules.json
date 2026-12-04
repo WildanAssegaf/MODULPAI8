@@ -1,0 +1,80 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "guru": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "siswa": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$sid": {
+        ".read": "auth != null && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid"
+      }
+    },
+    "daftar": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$key": { ".read": "auth != null" }
+    },
+    "sesi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && root.child('daftar').child(newData.val()).exists()"
+      }
+    },
+    "nilai": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$sid": {
+        ".read": "auth != null && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+        "$bab": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+          ".validate": "$bab.matches(/^b[1-9]$/) && newData.hasChildren(['jawaban','waktu'])",
+          "jawaban": { ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3" },
+          "waktu": { ".validate": "newData.val() === now" },
+          "$lain": { ".validate": false }
+        }
+      }
+    },
+    "latihan": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$sid": {
+        ".read": "auth != null && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+        "$bab": {
+          ".write": "auth != null && newData.exists() && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+          ".validate": "$bab.matches(/^b[1-9]$/) && newData.hasChildren(['percobaan','benar','waktu'])",
+          "percobaan": { ".validate": "newData.isNumber()" },
+          "benar": { ".validate": "newData.isBoolean()" },
+          "waktu": { ".validate": "newData.val() === now" },
+          "$lain": { ".validate": false }
+        }
+      }
+    },
+    "kunci": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$bab": {
+        ".read": "auth != null && root.child('nilai').child(root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val()).child($bab).exists()"
+      }
+    },
+    "presence": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$sid": {
+        ".write": "auth != null && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+        "$conn": { ".validate": "newData.val() === true" }
+      }
+    },
+    "lastSeen": {
+      ".read": "root.child('guru').child(auth.uid).val() === true",
+      ".write": "root.child('guru').child(auth.uid).val() === true",
+      "$sid": {
+        ".write": "auth != null && root.child('daftar').child(root.child('sesi').child(auth.uid).val()).val() === $sid",
+        ".validate": "newData.isNumber()"
+      }
+    }
+  }
+}
