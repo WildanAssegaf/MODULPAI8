@@ -16,6 +16,12 @@ const LABEL_TIPE = {
   sts: "Setuju / Tidak Setuju"
 };
 
+const getDaftarBab = () => {
+  if (typeof BAB !== "undefined" && Array.isArray(BAB)) return BAB;
+  if (typeof MATERI !== "undefined" && Array.isArray(MATERI)) return MATERI;
+  return [];
+};
+
 const waktu = t => t ? new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "-";
 const waktuJadwal = iso => {
   if (!iso) return "";
@@ -27,8 +33,12 @@ const kunciMasuk = (kelas, absen, nama) =>
   `${kelasNorm(kelas)}_${Number(absen)}_${String(nama).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")}`;
 
 function snack(msg){
-  const s = $("#snack"); s.textContent = msg; s.classList.add("show");
-  clearTimeout(snack.t); snack.t = setTimeout(() => s.classList.remove("show"), 4000);
+  const s = $("#snack");
+  if (!s) return;
+  s.textContent = msg;
+  s.classList.add("show");
+  clearTimeout(snack.t);
+  snack.t = setTimeout(() => s.classList.remove("show"), 4000);
 }
 
 /* ---------- Penyimpanan: Firebase, atau demo ---------- */
@@ -145,7 +155,7 @@ let idxUlangan = {};   // { b1: 0 }
 // State Generator Latihan Soal Acak berbasis materi.js
 let latihanConfig = {
   jumlah: 10,
-  babIds: null,   // null = otomatis pilih semua bab di materi.js
+  babIds: null,   // null = belum diinisialisasi; [] = sengaja dikosongkan user
   tipe: "semua"   // "semua" | "pg" | "pgk" | "bs" | "sts"
 };
 let latihanSession = {
@@ -192,12 +202,18 @@ function bersihkanSubJudul(s){
 
 function ambilSemuaPoinBab(b){
   const hasil = [];
-  (b.isi || []).forEach(([sub, isi]) => {
-    const subBersih = bersihkanSubJudul(sub);
+  if (!b || !Array.isArray(b.isi)) return hasil;
+  b.isi.forEach((entry, idx) => {
+    let sub = `Pokok Bahasan ${idx + 1}`;
+    let isi = entry;
+    if (Array.isArray(entry)) {
+      sub = bersihkanSubJudul(entry[0] || sub);
+      isi = entry[1];
+    }
     const list = Array.isArray(isi) ? isi : [isi];
     list.forEach(teks => {
-      if (teks && String(teks).trim()) {
-        hasil.push({ sub: subBersih, teks: String(teks).trim() });
+      if (teks !== undefined && teks !== null && String(teks).trim()) {
+        hasil.push({ sub, teks: String(teks).trim() });
       }
     });
   });
@@ -205,8 +221,11 @@ function ambilSemuaPoinBab(b){
 }
 
 function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "semua"){
-  const targetBab = BAB.filter(b => selectedBabIds.includes(b.id));
-  const sumberBab = targetBab.length ? targetBab : BAB;
+  const semuaBab = getDaftarBab();
+  if (!semuaBab.length) return [];
+
+  const targetBab = semuaBab.filter(b => selectedBabIds.includes(b.id));
+  const sumberBab = targetBab.length ? targetBab : semuaBab;
   const jumlah = Math.max(1, Math.min(100, Number(jumlahDiminta) || 10));
 
   const fallbackDistraktor = [
@@ -219,10 +238,10 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
   const kandidat = [];
 
   sumberBab.forEach(b => {
-    const noBab = BAB.findIndex(x => x.id === b.id) + 1;
+    const noBab = semuaBab.findIndex(x => x.id === b.id) + 1;
     const babTag = `Bab ${noBab}`;
     const poinBab = ambilSemuaPoinBab(b);
-    const babLain = BAB.filter(x => x.id !== b.id);
+    const babLain = semuaBab.filter(x => x.id !== b.id);
     const poinLain = babLain.flatMap(x => ambilSemuaPoinBab(x).map(p => ({ ...p, babJudul: x.judul })));
 
     // 1. PG: Analisis Konsep Utama Sub-Materi
@@ -253,8 +272,11 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       const subBenar = `${p.sub} (${babTag})`;
       const subLainPool = acakArray(
         babLain.flatMap(x => {
-          const n = BAB.findIndex(y => y.id === x.id) + 1;
-          return (x.isi || []).map(([sub]) => `${bersihkanSubJudul(sub)} (Bab ${n})`);
+          const n = semuaBab.findIndex(y => y.id === x.id) + 1;
+          return (x.isi || []).map(entry => {
+            const judulSub = Array.isArray(entry) ? entry[0] : "Pokok Materi";
+            return `${bersihkanSubJudul(judulSub)} (Bab ${n})`;
+          });
         }).filter(s => s !== subBenar)
       );
       const distraktor = [
@@ -278,26 +300,33 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
     });
 
     // 3. PG: Keterkaitan Dalil Al-Qur'an dengan Ringkasan Bab
-    (b.ayat || []).forEach(([ref, surah]) => {
+    (b.ayat || []).forEach(ay => {
+      const ref = Array.isArray(ay) ? ay[0] : String(ay);
+      const surah = Array.isArray(ay) ? (ay[1] || "Al-Qur'an") : "Al-Qur'an";
       const ringkasLain = acakArray(babLain.map(x => x.ringkas).filter(r => r && r !== b.ringkas));
       const distraktor = [...ringkasLain.slice(0, 3), ...fallbackDistraktor].slice(0, 3);
-      const { o, k } = susunOpsiAcak([b.ringkas, ...distraktor], 1);
 
-      kandidat.push({
-        babId: b.id,
-        babLabel: `${babTag}: ${b.judul}`,
-        tipe: "pg",
-        level: "Hard",
-        q: `Dalam ${babTag} (${b.judul}), Q.S. ${surah}/${ref} dijadikan sebagai salah satu landasan utama. Fokus kajian yang selaras dengan dalil tersebut adalah...`,
-        o,
-        k,
-        pembahasan: `Q.S. ${surah}/${ref} merupakan dalil utama pada ${babTag} yang membahas: ${b.ringkas}`
-      });
+      if (b.ringkas) {
+        const { o, k } = susunOpsiAcak([b.ringkas, ...distraktor], 1);
+        kandidat.push({
+          babId: b.id,
+          babLabel: `${babTag}: ${b.judul}`,
+          tipe: "pg",
+          level: "Hard",
+          q: `Dalam ${babTag} (${b.judul}), Q.S. ${surah}/${ref} dijadikan sebagai salah satu landasan utama. Fokus kajian yang selaras dengan dalil tersebut adalah...`,
+          o,
+          k,
+          pembahasan: `Q.S. ${surah}/${ref} merupakan dalil utama pada ${babTag} yang membahas: ${b.ringkas}`
+        });
+      }
 
       // 4. PG: Identifikasi Ayat Rujukan dari Fokus Kajian
       const ayatLain = acakArray(
-        babLain.flatMap(x => (x.ayat || []).map(([r, s]) => `Q.S. ${s}/${r}`))
-          .filter(a => a !== `Q.S. ${surah}/${ref}`)
+        babLain.flatMap(x => (x.ayat || []).map(a => {
+          const r = Array.isArray(a) ? a[0] : String(a);
+          const s = Array.isArray(a) ? (a[1] || "Al-Qur'an") : "Al-Qur'an";
+          return `Q.S. ${s}/${r}`;
+        })).filter(a => a !== `Q.S. ${surah}/${ref}`)
       );
       const distAyat = [...new Set(ayatLain)].slice(0, 3);
       while (distAyat.length < 3) distAyat.push(`Q.S. al-Fatihah/${distAyat.length + 1}`);
@@ -308,7 +337,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
         babLabel: `${babTag}: ${b.judul}`,
         tipe: "pg",
         level: "Middle",
-        q: `Perhatikan ruang lingkup materi berikut:\n"${b.ringkas}"\n\nSalah satu ayat Al-Qur'an yang menjadi rujukan utama dalam materi tersebut adalah...`,
+        q: `Perhatikan ruang lingkup materi berikut:\n"${b.ringkas || b.judul}"\n\nSalah satu ayat Al-Qur'an yang menjadi rujukan utama dalam materi tersebut adalah...`,
         o: opsiAyat.o,
         k: opsiAyat.k,
         pembahasan: `Q.S. ${surah}/${ref} adalah ayat rujukan yang dipelajari pada ${babTag} (${b.judul}).`
@@ -321,7 +350,9 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       const jmlBenar = Math.min(3, acakBenar.length);
       const benarList = acakBenar.slice(0, jmlBenar).map(x => x.teks);
       const salahList = acakArray(poinLain.map(x => x.teks)).slice(0, 5 - jmlBenar);
-      while (salahList.length < 5 - jmlBenar) salahList.push(fallbackDistraktor[salahList.length % fallbackDistraktor.length]);
+      while (salahList.length < 5 - jmlBenar) {
+        salahList.push(fallbackDistraktor[salahList.length % fallbackDistraktor.length]);
+      }
       const { o, k } = susunOpsiAcak([...benarList, ...salahList], jmlBenar);
 
       kandidat.push({
@@ -395,17 +426,16 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
     });
   });
 
-  // Filter tipe soal jika siswa memilih tipe tertentu
   const poolTerfilter = filterTipe === "semua"
     ? kandidat
     : kandidat.filter(item => item.tipe === filterTipe);
 
   const poolAktif = poolTerfilter.length ? poolTerfilter : kandidat;
+  if (!poolAktif.length) return [];
+
   let hasilAcak = acakArray(poolAktif);
 
-  // Jika siswa meminta jumlah lebih banyak dari pool unik (misal hanya pilih 1 bab lalu minta 40 soal),
-  // buat variasi acak tambahan agar jumlah soal tetap terpenuhi sesuai permintaan siswa
-  while (hasilAcak.length < jumlah && poolAktif.length > 0) {
+  while (hasilAcak.length < jumlah) {
     const tambahan = acakArray(poolAktif).map(item => {
       if (item.tipe === "pg" || item.tipe === "pgk") {
         const jmlB = Array.isArray(item.k) ? item.k.length : 1;
@@ -426,16 +456,17 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
 }
 
 function pastikanSesiLatihan(){
-  const semuaIds = BAB.map(b => b.id);
-  if (!Array.isArray(latihanConfig.babIds) || !latihanConfig.babIds.length) {
+  const semuaBab = getDaftarBab();
+  const semuaIds = semuaBab.map(b => b.id);
+  if (latihanConfig.babIds === null) {
     latihanConfig.babIds = semuaIds;
   } else {
     latihanConfig.babIds = latihanConfig.babIds.filter(id => semuaIds.includes(id));
-    if (!latihanConfig.babIds.length) latihanConfig.babIds = semuaIds;
   }
-  if (!latihanSession.soal.length) {
+  if (!latihanSession.soal.length && semuaIds.length) {
+    const babAktif = latihanConfig.babIds.length ? latihanConfig.babIds : semuaIds;
     latihanSession = {
-      soal: generateLatihanDariMateri(latihanConfig.babIds, latihanConfig.jumlah, latihanConfig.tipe),
+      soal: generateLatihanDariMateri(babAktif, latihanConfig.jumlah, latihanConfig.tipe),
       jawaban: {},
       dicek: {},
       idx: 0,
@@ -534,27 +565,29 @@ function evaluasiUlanganBab(sid, babId, kunciDict){
 
 /* ---------- Perhitungan XP & Skor Podium (40% XP + 60% Nilai UH) ---------- */
 function hitungXP(sid){
+  const semuaBab = getDaftarBab();
   const mObj = data.materi[sid] || {};
   const lObj = data.latihan[sid] || {};
   const nObj = data.nilai[sid] || {};
-  const jmlMateri = BAB.filter(b => mObj[b.id]?.selesai).length;
-  const jmlLatihan = BAB.filter(b => lObj[b.id]?.benar).length;
-  const jmlUlangan = BAB.filter(b => nObj[b.id] !== undefined).length;
+  const jmlMateri = semuaBab.filter(b => mObj[b.id]?.selesai).length;
+  const jmlLatihan = semuaBab.filter(b => lObj[b.id]?.benar).length;
+  const jmlUlangan = semuaBab.filter(b => nObj[b.id] !== undefined).length;
 
   const xpMateri = jmlMateri * XP.MATERI;
   const xpUlangan = jmlUlangan * XP.ULANGAN;
   const total = xpMateri + xpUlangan;
-  const maxXP = Math.max(1, BAB.length) * (XP.MATERI + XP.ULANGAN);
+  const maxXP = Math.max(1, semuaBab.length) * (XP.MATERI + XP.ULANGAN);
   const level = Math.floor(total / 150) + 1;
   const sisaLevel = total % 150;
   return { total, maxXP, level, sisaLevel, jmlMateri, jmlLatihan, jmlUlangan, xpMateri, xpUlangan };
 }
 
 function hitungDataKlasemen(sid, kunciDict){
+  const semuaBab = getDaftarBab();
   const s = data.siswa[sid] || {};
   const xpObj = hitungXP(sid);
   let sumUH = 0, cntUH = 0;
-  for (const b of BAB) {
+  for (const b of semuaBab) {
     const ev = evaluasiUlanganBab(sid, b.id, kunciDict);
     if (ev.ada && ev.skor !== null) {
       sumUH += ev.skor;
@@ -680,18 +713,19 @@ function render(){
   parallax = [...document.querySelectorAll("[data-speed]")];
   document.querySelectorAll("[data-ayat]").forEach(muatAyat);
   if (page === "guru" && user?.role === "guru") guruBody();
-  lastLockSnapshot = JSON.stringify(BAB.map(b => cekStatusBab(b.id).terkunci));
+  lastLockSnapshot = JSON.stringify(getDaftarBab().map(b => cekStatusBab(b.id).terkunci));
   scrollFx();
   kelolaWakeLock();
 }
 
 /* ---------- Screen Wake Lock & Anti-Keluar Tab Saat Ulangan Harian ---------- */
 function sedangUlanganAktif(){
-  if (user?.role !== "siswa") return false;
+  const semuaBab = getDaftarBab();
+  if (user?.role !== "siswa" || !semuaBab.length) return false;
   const {page, arg} = route();
   if (page !== "ulangan") return false;
   if (isSiswaTerkunciPelanggaran(user.id)) return false;
-  const dipilih = BAB.find(b => b.id === arg) || BAB[0];
+  const dipilih = semuaBab.find(b => b.id === arg) || semuaBab[0];
   if (cekStatusBab(dipilih.id).terkunci) return false;
   if (!data.materi[user.id]?.[dipilih.id]?.selesai) return false;
   const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
@@ -727,8 +761,9 @@ async function catatKeluarTab(){
   if (now - lastTabViolationAt < 1500) return;
   lastTabViolationAt = now;
 
+  const semuaBab = getDaftarBab();
   const {arg} = route();
-  const dipilih = BAB.find(b => b.id === arg) || BAB[0];
+  const dipilih = semuaBab.find(b => b.id === arg) || semuaBab[0];
   const prev = Number(data.pelanggaran[user.id]?.jumlah || 0);
   const jumlah = Math.min(MAX_KELUAR_TAB, prev + 1);
   const terkunci = jumlah >= MAX_KELUAR_TAB;
@@ -772,7 +807,7 @@ document.addEventListener("visibilitychange", () => {
 
 setInterval(() => {
   if (user?.role !== "siswa") return;
-  const snap = JSON.stringify(BAB.map(b => cekStatusBab(b.id).terkunci));
+  const snap = JSON.stringify(getDaftarBab().map(b => cekStatusBab(b.id).terkunci));
   if (snap !== lastLockSnapshot) render();
 }, 10000);
 
@@ -870,7 +905,7 @@ function layarLoginIndex(){
       </div>
       <div class="tile cyan s4">
         <h3>2. Latihan Soal Acak</h3>
-        <p style="margin-top:6px;font-size:.9rem">Akses menu <b>Latihan Soal</b> di bilah navigasi atas untuk meng-generate soal acak bebas jumlahnya dari materi.</p>
+        <p style="margin-top:6px;font-size:.9rem">Buka menu <b>Latihan Soal</b> di bilah navigasi atas untuk meng-generate soal acak bebas jumlahnya dari materi.</p>
       </div>
       <div class="tile sun s4">
         <h3>3. Ulangan &amp; Podium</h3>
@@ -891,6 +926,7 @@ function layarTerkunciPelanggaran(){
 }
 
 function tentukanLangkahBerikutnya(sid){
+  const semuaBab = getDaftarBab();
   if (isSiswaTerkunciPelanggaran(sid)) {
     return {
       jenis: "terkunci",
@@ -903,14 +939,14 @@ function tentukanLangkahBerikutnya(sid){
   }
 
   const mObj = data.materi[sid] || {};
-  const babTerbuka = BAB.filter(b => !cekStatusBab(b.id).terkunci);
+  const babTerbuka = semuaBab.filter(b => !cekStatusBab(b.id).terkunci);
 
   const babRemidi = babTerbuka.find(b => {
     const ev = evaluasiUlanganBab(sid, b.id, kunciSiswaCache);
     return ev.ada && ev.bisaRemidi;
   });
   if (babRemidi) {
-    const idx = BAB.indexOf(babRemidi);
+    const idx = semuaBab.indexOf(babRemidi);
     const ev = evaluasiUlanganBab(sid, babRemidi.id, kunciSiswaCache);
     const sudahBaca = !!mObj[babRemidi.id]?.selesai;
     return {
@@ -925,7 +961,7 @@ function tentukanLangkahBerikutnya(sid){
 
   const babBelumUlangan = babTerbuka.find(b => mObj[b.id]?.selesai && !data.nilai[sid]?.[b.id]);
   if (babBelumUlangan) {
-    const idx = BAB.indexOf(babBelumUlangan);
+    const idx = semuaBab.indexOf(babBelumUlangan);
     return {
       jenis: "ulangan_tertunda",
       label: `Bab ${idx + 1} sudah dibaca (+${XP.MATERI} XP)`,
@@ -938,7 +974,7 @@ function tentukanLangkahBerikutnya(sid){
 
   const babBelumBaca = babTerbuka.find(b => !mObj[b.id]?.selesai);
   if (babBelumBaca) {
-    const idx = BAB.indexOf(babBelumBaca);
+    const idx = semuaBab.indexOf(babBelumBaca);
     const mulaiAwal = idx === 0;
     return {
       jenis: "materi",
@@ -992,6 +1028,7 @@ function beranda(){
     </div></main>`;
   }
 
+  const semuaBab = getDaftarBab();
   const s = data.siswa[user.id] || {};
   const xp = hitungXP(user.id);
   const langkah = tentukanLangkahBerikutnya(user.id);
@@ -1035,8 +1072,8 @@ function beranda(){
         <div class="meter"><i style="width:${(xp.sisaLevel / 150) * 100}%"></i></div>
         <p style="font-size:.78rem;opacity:.85">${150 - xp.sisaLevel} XP lagi menuju Level ${xp.level + 1}</p>
         <div style="margin-top:14px;display:grid;gap:6px;font-size:.86rem">
-          <div style="display:flex;justify-content:space-between"><span>Materi (${xp.jmlMateri}/${BAB.length} bab)</span><b>+${xp.xpMateri} XP</b></div>
-          <div style="display:flex;justify-content:space-between"><span>Ulangan (${xp.jmlUlangan}/${BAB.length} bab)</span><b>+${xp.xpUlangan} XP</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Materi (${xp.jmlMateri}/${semuaBab.length} bab)</span><b>+${xp.xpMateri} XP</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Ulangan (${xp.jmlUlangan}/${semuaBab.length} bab)</span><b>+${xp.xpUlangan} XP</b></div>
         </div>
       </div>
 
@@ -1054,7 +1091,7 @@ function beranda(){
           </div>
         </div>
         <div class="icon-grid">
-          ${BAB.map((b, i) => {
+          ${semuaBab.map((b, i) => {
             const baca = !!mObj[b.id]?.selesai;
             const stBab = cekStatusBab(b.id);
             const ev = evaluasiUlanganBab(user.id, b.id, kunciSiswaCache);
@@ -1106,7 +1143,7 @@ function beranda(){
 
       <a class="tile short s6" href="#materi">
         <span class="badge">${ikon("materi")}</span>
-        <h3>Materi (${xp.jmlMateri}/${BAB.length})</h3>
+        <h3>Materi (${xp.jmlMateri}/${semuaBab.length})</h3>
         <small>Wajib dibaca sebelum ulangan (+${XP.MATERI} XP)</small>
       </a>
       <a class="tile short s6 sky" href="#ulangan">
@@ -1119,7 +1156,7 @@ function beranda(){
 }
 
 /* ---------- Materi ---------- */
-const daftarBab = tujuan => `<div class="bento">${BAB.map((b,i) => {
+const daftarBab = tujuan => `<div class="bento">${getDaftarBab().map((b,i) => {
   const isSiswa = user?.role === "siswa";
   const stBab = isSiswa ? cekStatusBab(b.id) : { terkunci: false, badge: `+${XP.MATERI} XP` };
   const mDone = isSiswa && data.materi[user.id]?.[b.id]?.selesai;
@@ -1142,10 +1179,11 @@ function materi(id){
   if (user.role === "siswa" && isSiswaTerkunciPelanggaran(user.id)) {
     return `<h2>Materi PAI Kelas 8</h2><div style="margin-top:14px">${layarTerkunciPelanggaran()}</div>`;
   }
-  const b = BAB.find(x => x.id === id);
+  const semuaBab = getDaftarBab();
+  const b = semuaBab.find(x => x.id === id);
   if (!b) return `<h2>Materi</h2><p class="sub">Pilih bab yang dibuka oleh guru. Selesaikan bacaan (+${XP.MATERI} XP) untuk membuka Ulangan Harian.</p>${daftarBab("materi")}`;
 
-  const i = BAB.indexOf(b), n = b.isi.length;
+  const i = semuaBab.indexOf(b), n = b.isi.length;
   const stBab = user.role === "siswa" ? cekStatusBab(b.id) : { terkunci: false };
   if (stBab.terkunci) {
     return `<a class="btn outline small" href="#materi">← Semua bab</a>
@@ -1196,7 +1234,7 @@ function materi(id){
           <p style="margin-top:6px;opacity:.9">${sudahUlangan ? "Kamu sudah mengirim Ulangan Harian bab ini." : `Akses Ulangan Harian Bab ${i+1} sudah terbuka (KKM ${KKM}).`}</p>
           <p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">
             <a class="btn" href="#ulangan/${b.id}">${sudahUlangan ? `Buka Ulangan Bab ${i+1}` : `Lanjut Ulangan Harian Bab ${i+1} →`}</a>
-            ${BAB[i+1] ? `<a class="btn outline" style="background:transparent;color:#fff;border-color:#fff8" href="#materi/${BAB[i+1].id}">Materi Bab ${i+2}</a>` : `<a class="btn outline" style="background:transparent;color:#fff;border-color:#fff8" href="#beranda">Kembali ke Dashboard</a>`}
+            ${semuaBab[i+1] ? `<a class="btn outline" style="background:transparent;color:#fff;border-color:#fff8" href="#materi/${semuaBab[i+1].id}">Materi Bab ${i+2}</a>` : `<a class="btn outline" style="background:transparent;color:#fff;border-color:#fff8" href="#beranda">Kembali ke Dashboard</a>`}
           </p>
         `
       ) : `
@@ -1267,14 +1305,18 @@ function soal(jenis, id){
     return `<h2>${judul}</h2><div style="margin-top:14px">${layarTerkunciPelanggaran()}</div>`;
   }
 
+  const semuaBab = getDaftarBab();
   const hasil = data.nilai[user.id] || {};
   const info = `Wajib baca materi dulu (+${XP.MATERI} XP). KKM minimal ${KKM} (remidi maksimal ${MAX_REMIDI}x). Dilarang keluar tab (3x = terkunci).`;
 
-  const dipilih = BAB.find(b => b.id === id) || BAB[0], h = hasil[dipilih.id], i0 = BAB.indexOf(dipilih);
+  const dipilih = semuaBab.find(b => b.id === id) || semuaBab[0];
+  if (!dipilih) return `<h2>${judul}</h2><p class="sub">Data materi belum tersedia.</p>`;
+
+  const h = hasil[dipilih.id], i0 = semuaBab.indexOf(dipilih);
   const stBab = cekStatusBab(dipilih.id);
   const sudahBacaMateri = !!data.materi[user.id]?.[dipilih.id]?.selesai;
 
-  const pickerHtml = `<div class="tile s4"><h3>Pilih bab</h3><div class="picker">${BAB.map((b,i) => {
+  const pickerHtml = `<div class="tile s4"><h3>Pilih bab</h3><div class="picker">${semuaBab.map((b,i) => {
     const lk = cekStatusBab(b.id).terkunci || (!data.materi[user.id]?.[b.id]?.selesai && !hasil[b.id]);
     return `<button class="pick ${hasil[b.id]?"done":""}" aria-pressed="${b===dipilih}" aria-label="Bab ${i+1}: ${esc(b.judul)}" title="${esc(b.judul)}" data-act="pilih" data-jenis="ulangan" data-bab="${b.id}">${i+1}<small>${lk ? "🔒" : (hasil[b.id] ? "✓" : "")}</small></button>`;
   }).join("")}</div></div>`;
@@ -1311,7 +1353,7 @@ function soal(jenis, id){
     const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
     const terkunci = ev.ada && !ev.bisaRemidi;
     const sedangRemidi = ev.ada && ev.bisaRemidi;
-    const lanjut = BAB[i0+1];
+    const lanjut = semuaBab[i0+1];
     const jmlKeluar = Number(data.pelanggaran[user.id]?.jumlah || 0);
 
     draftUlangan[dipilih.id] ??= {};
@@ -1361,7 +1403,7 @@ function soal(jenis, id){
     <div class="bento" style="align-items:start">
       <div class="tile s4">
         <h3>Pilih bab</h3>
-        <div class="picker">${BAB.map((b,i) => {
+        <div class="picker">${semuaBab.map((b,i) => {
           const lk = cekStatusBab(b.id).terkunci || (!data.materi[user.id]?.[b.id]?.selesai && !hasil[b.id]);
           return `<button class="pick ${hasil[b.id]?"done":""}" aria-pressed="${b===dipilih}" data-act="pilih" data-jenis="ulangan" data-bab="${b.id}">${i+1}<small>${lk ? "🔒" : (hasil[b.id] ? "✓" : "")}</small></button>`;
         }).join("")}</div>
@@ -1416,7 +1458,7 @@ function soal(jenis, id){
   const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
   const terkunci = ev.ada && !ev.bisaRemidi;
   const sedangRemidi = ev.ada && ev.bisaRemidi;
-  const lanjut = BAB[i0+1];
+  const lanjut = semuaBab[i0+1];
   const jmlKeluar = Number(data.pelanggaran[user.id]?.jumlah || 0);
 
   const barPengawas = !terkunci
@@ -1459,10 +1501,9 @@ function soal(jenis, id){
 
 /* ---------- Laman Latihan Soal (Generator Acak Bebas Jumlah Berbasis materi.js) ---------- */
 function lamanLatihan(){
-  if (user?.role !== "siswa") {
-    return `<h2>Latihan Soal Acak</h2>` + (user
-      ? `<p>Anda masuk sebagai guru. Keluar dulu untuk mencoba generator latihan siswa.</p>`
-      : formSiswa());
+  const semuaBab = getDaftarBab();
+  if (!semuaBab.length) {
+    return `<h2>Latihan Soal Acak</h2><div class="card"><p>Data materi pada <code>materi.js</code> belum dimuat.</p></div>`;
   }
 
   pastikanSesiLatihan();
@@ -1513,14 +1554,14 @@ function lamanLatihan(){
   </div>`;
 
   return `<h2>Latihan Soal Acak (Berbasis Materi)</h2>
-  <p class="sub">Generate soal latihan mandiri secara acak dari materi Bab 1–${BAB.length}. Jumlah soal bebas, urutan tidak baku, dan berbeda dari soal Ulangan Harian (tanpa XP).</p>
+  <p class="sub">Generate soal latihan mandiri secara acak dari materi Bab 1–${semuaBab.length}. Jumlah soal bebas, urutan tidak baku, dan berbeda dari soal Ulangan Harian (tanpa XP).</p>
 
   <div class="bento" style="align-items:start">
     <form class="card s12" id="f-gen-latihan">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
         <div>
           <h3>🎲 Pengaturan Generator Soal Acak</h3>
-          <p class="muted" style="font-size:.84rem">Atur jumlah soal, pilih cakupan bab dari <code>materi.js</code>, lalu klik Generate.</p>
+          <p class="muted" style="font-size:.84rem">Atur jumlah soal, pilih cakupan bab dari <code>materi.js</code>, lalu klik <b>Generate Soal Acak</b>.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
           <span class="muted" style="font-size:.8rem;font-weight:700">Preset cepat:</span>
@@ -1544,20 +1585,20 @@ function lamanLatihan(){
           </select>
         </div>
         <div>
-          <button class="btn" style="width:100%">🎲 Generate Soal Acak</button>
+          <button type="submit" class="btn" style="width:100%">🎲 Generate Soal Acak</button>
         </div>
       </div>
 
       <div style="margin-top:14px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-          <label style="margin:0">Cakupan Materi Bab (${latihanConfig.babIds.length}/${BAB.length} bab dipilih):</label>
+          <label style="margin:0">Cakupan Materi Bab (${latihanConfig.babIds.length}/${semuaBab.length} bab dipilih):</label>
           <div style="display:flex;gap:8px">
             <button type="button" class="btn small outline" data-act="lat-bab-all">Pilih Semua Bab</button>
             <button type="button" class="btn small outline" data-act="lat-bab-clear">Kosongkan Pilihan</button>
           </div>
         </div>
         <div class="chips" style="margin:0">
-          ${BAB.map((b, i) => {
+          ${semuaBab.map((b, i) => {
             const aktif = latihanConfig.babIds.includes(b.id);
             return `<button type="button" class="chip" aria-pressed="${aktif}" data-act="toggle-lat-bab" data-bab="${b.id}" title="${esc(b.judul)}">Bab ${i+1}</button>`;
           }).join("")}
@@ -1577,7 +1618,7 @@ function lamanLatihan(){
       </div>
     ` : ""}
 
-    <div class="tile s4">
+    <div class="tile s4" id="area-soal-latihan">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>Navigasi Soal</h3>
         <span class="xp-tag">${terjawabCount}/${totalSoal} diisi</span>
@@ -1611,7 +1652,7 @@ function lamanLatihan(){
           <div id="umpan">${umpanLatihan}</div>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn">Periksa Jawaban</button>
+              <button type="submit" class="btn">Periksa Jawaban</button>
               <button type="button" class="btn tonal" data-act="regen-latihan">🔄 Acak Ulang</button>
             </div>
             <div style="display:flex;gap:8px">
@@ -1630,6 +1671,7 @@ function downloadCSV(sep = ";"){
   const list = urutSiswa();
   if (!list.length) return snack("Belum ada data siswa untuk diunduh.");
 
+  const semuaBab = getDaftarBab();
   const argSep = sep === ";" ? ";" : ",";
   const csvEscape = v => {
     const s = String(v ?? "");
@@ -1691,7 +1733,7 @@ function downloadCSV(sep = ";"){
       amanTeks(s.kelas),
       s.absen,
       amanTeks(s.nama),
-      `${xp.jmlMateri}/${BAB.length}`,
+      `${xp.jmlMateri}/${semuaBab.length}`,
       xp.total,
       nilaiUH(1),
       nilaiUH(2),
@@ -1740,6 +1782,7 @@ function lamanGuru(){
     <label for="pw" style="margin-top:12px">Kata sandi</label><input id="pw" type="password" required autocomplete="current-password">
     <p style="margin-top:18px"><button class="btn">Masuk sebagai guru</button></p></form>
     <div class="tile blue s5"><h3>Khusus guru</h3><p style="margin-top:8px">Atur jadwal &amp; kunci materi tiap bab, reset pelanggaran keluar tab, kelola data siswa, dan unduh CSV nilai.</p></div></div>`;
+  const semuaBab = getDaftarBab();
   const tabs = [
     ["pantau","Status online"],
     ["akses","Akses & Jadwal Materi"],
@@ -1747,9 +1790,9 @@ function lamanGuru(){
     ["nilai","Nilai & XP"],
     ["atur","Kunci & Spreadsheet"]
   ];
-  const daftarBabKunci = Array.from({length: Math.max(10, BAB.length)}, (_, idx) => {
+  const daftarBabKunci = Array.from({length: Math.max(10, semuaBab.length)}, (_, idx) => {
     const bid = "b" + (idx + 1);
-    const b = BAB.find(x => x.id === bid);
+    const b = semuaBab.find(x => x.id === bid);
     return {
       id: bid,
       no: idx + 1,
@@ -1839,9 +1882,10 @@ const urutSiswa = () => Object.entries(data.siswa).filter(([,s]) => s && (!filte
 
 function guruBody(){
   const el = $("#guru-body"); if (!el) return;
+  const semuaBab = getDaftarBab();
   if (guruTab === "akses") { el.innerHTML = ""; return; }
   if (guruTab === "atur") {
-    for (let i = 1; i <= Math.max(10, BAB.length); i++) {
+    for (let i = 1; i <= Math.max(10, semuaBab.length); i++) {
       const bid = "b" + i;
       const s = $("#k-" + bid);
       if (s && !s.dataset.edit) s.value = data.kunci[bid] ?? "";
@@ -1867,13 +1911,13 @@ function guruBody(){
       const infoTab = pel?.jumlah
         ? `<span style="color:${pel.terkunci ? "var(--red)" : "var(--warn-ink)"};font-weight:700">${pel.terkunci ? "🔒 Terkunci" : "⚠ Peringatan"} (${pel.jumlah}/${MAX_KELUAR_TAB}x)</span> <button class="btn small outline" data-act="buka-kunci-siswa" data-id="${esc(id)}">Reset Pelanggaran</button>`
         : "Aman (0/3)";
-      return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${BAB.length} bab`, `<b>${xp.total} XP</b>`, infoTab, `<span class="dot ${c?"on":""}"></span>${c ? "Online" + (c>1 ? ` (${c} perangkat/tab)` : "") : "Tidak online"}`, c ? "Sekarang" : waktu(data.lastSeen[id])];
+      return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${semuaBab.length} bab`, `<b>${xp.total} XP</b>`, infoTab, `<span class="dot ${c?"on":""}"></span>${c ? "Online" + (c>1 ? ` (${c} perangkat/tab)` : "") : "Tidak online"}`, c ? "Sekarang" : waktu(data.lastSeen[id])];
     });
   } else if (guruTab === "siswa") {
     head = ["Absen","Nama","Kelas",""];
     rows = list.map(([id,s]) => [s.absen, esc(s.nama), esc(s.kelas), `<button class="btn small danger" data-act="hapus" data-id="${esc(id)}">Hapus</button>`]);
   } else {
-    const jmlBabKolom = Math.max(10, BAB.length);
+    const jmlBabKolom = Math.max(10, semuaBab.length);
     atas = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">
       <p class="muted" style="max-width:65ch">KKM Ulangan Harian = <b>${KKM}</b> (remidi maks <b>${MAX_REMIDI}x</b>). Tanda <code>R1..R3</code> menunjukkan remidi ke-berapa. Klik nilai bab untuk mereset jawaban siswa.</p>
       <button class="btn" data-act="download-csv">⬇ Download CSV Progres &amp; Nilai</button>
@@ -1890,7 +1934,7 @@ function guruBody(){
         const remidiTag = (ev.percobaan && ev.percobaan > 1) ? ` (R${ev.percobaan - 1})` : "";
         return `<button class="btn small outline" data-act="ulang" data-id="${esc(id)}" data-bab="${bid}">${ev.skor ?? "?"}${remidiTag}</button>`;
       });
-      return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${BAB.length}`, `<b>${xp.total} XP</b>`, ...sel, dinilai.length ? Math.round(dinilai.reduce((a,b)=>a+b,0)/dinilai.length) : "-"];
+      return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${semuaBab.length}`, `<b>${xp.total} XP</b>`, ...sel, dinilai.length ? Math.round(dinilai.reduce((a,b)=>a+b,0)/dinilai.length) : "-"];
     });
   }
   el.innerHTML = `<div class="card">${filter}${atas}${rows.length ? `<div class="table"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tbody></table></div>` : `<p>Belum ada siswa. Tambahkan lewat tab Data siswa.</p>`}</div>`;
@@ -1917,6 +1961,7 @@ async function tambahSiswa(daftar){
 
 async function backup(){
   if (!APPSCRIPT_URL || DEMO) return snack("Isi FIREBASE_CONFIG dan APPSCRIPT_URL di index.html dulu.");
+  const semuaBab = getDaftarBab();
   const info = t => { backupInfo = t; const e = $("#b-info"); if (e) e.textContent = t; };
   info("Mengirim data...");
   const orang = id => { const s = data.siswa[id]; return s ? [s.kelas, s.absen, s.nama] : null; };
@@ -1925,14 +1970,14 @@ async function backup(){
   let rowIdx = 2;
   for (const [id, s] of urutSiswa()) {
     const xp = hitungXP(id);
-    sheets.Siswa.push([id, s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${BAB.length}`, xp.total]);
+    sheets.Siswa.push([id, s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${semuaBab.length}`, xp.total]);
     const uh = n => {
       const bid = "b" + n, ev = evaluasiUlanganBab(id, bid, data.kunci);
       return (!ev.ada || ev.skor === null) ? "" : ev.skor;
     };
     const r = rowIdx++;
     sheets.Rekap_Nilai.push([
-      s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${BAB.length}`, xp.total,
+      s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${semuaBab.length}`, xp.total,
       uh(1), uh(2), uh(3), uh(4), uh(5),
       `=IFERROR(AVERAGE(F${r}:J${r}),0)`, "", "", `=ROUND((80%*K${r})+(20%*L${r}),2)`,
       uh(6), uh(7), uh(8), uh(9), uh(10),
@@ -1959,6 +2004,33 @@ async function backup(){
     if (!j.ok) throw new Error(j.error);
     info("Tercadangkan " + waktu(Date.now())); snack("Data dicadangkan ke Spreadsheet.");
   } catch (e) { info("Gagal mencadangkan: " + e.message); snack("Cadangan gagal. Periksa deployment Apps Script."); }
+}
+
+/* ---------- Helper Generate Latihan ---------- */
+function jalankanGenerateLatihan(){
+  if (!latihanConfig.babIds?.length) {
+    snack("Pilih minimal satu Bab materi terlebih dahulu.");
+    return false;
+  }
+  const jmlEl = $("#lat-jumlah");
+  const tipeEl = $("#lat-tipe");
+  const jmlInput = Math.max(1, Math.min(100, Number(jmlEl ? jmlEl.value : latihanConfig.jumlah) || 10));
+  const tipeInput = tipeEl ? tipeEl.value : latihanConfig.tipe;
+
+  latihanConfig.jumlah = jmlInput;
+  latihanConfig.tipe = tipeInput;
+  latihanSession = {
+    soal: generateLatihanDariMateri(latihanConfig.babIds, jmlInput, tipeInput),
+    jawaban: {},
+    dicek: {},
+    idx: 0,
+    selesaiSemua: false
+  };
+  snack(`Berhasil meng-generate ${latihanSession.soal.length} soal latihan acak dari materi!`);
+  render();
+  const target = $("#area-soal-latihan");
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return true;
 }
 
 /* ---------- Kejadian ---------- */
@@ -1992,7 +2064,7 @@ document.addEventListener("submit", async e => {
     } else if (f.id === "f-akses-materi") {
       const fd = new FormData(f);
       const upd = {};
-      const jml = Math.max(10, BAB.length);
+      const jml = Math.max(10, getDaftarBab().length);
       for (let i = 1; i <= jml; i++) {
         const bid = "b" + i;
         upd["aturanMateri/" + bid] = {
@@ -2005,22 +2077,7 @@ document.addEventListener("submit", async e => {
       snack("Pengaturan akses & jadwal materi berhasil disimpan.");
       render();
     } else if (f.id === "f-gen-latihan") {
-      if (!latihanConfig.babIds?.length) {
-        return snack("Pilih minimal satu Bab materi terlebih dahulu.");
-      }
-      const jmlInput = Math.max(1, Math.min(100, Number($("#lat-jumlah").value) || 10));
-      const tipeInput = $("#lat-tipe").value || "semua";
-      latihanConfig.jumlah = jmlInput;
-      latihanConfig.tipe = tipeInput;
-      latihanSession = {
-        soal: generateLatihanDariMateri(latihanConfig.babIds, jmlInput, tipeInput),
-        jawaban: {},
-        dicek: {},
-        idx: 0,
-        selesaiSemua: false
-      };
-      snack(`Berhasil meng-generate ${latihanSession.soal.length} soal latihan acak dari materi!`);
-      render();
+      jalankanGenerateLatihan();
     } else if (f.id === "f-latihan-acak") {
       const curIdx = Number(f.dataset.idx || 0);
       const item = latihanSession.soal[curIdx];
@@ -2033,14 +2090,16 @@ document.addEventListener("submit", async e => {
 
       latihanSession.dicek[curIdx] = true;
       const benar = cekJawabanItem(item, ans);
-      const bab = item.babId;
-      const sudahPernahBenar = !!data.latihan[user.id]?.[bab]?.benar;
-      const n = (data.latihan[user.id]?.[bab]?.percobaan || 0) + 1;
-      await store.update({[`latihan/${user.id}/${bab}`]: {percobaan: n, benar: benar || sudahPernahBenar, waktu: store.now()}});
+      if (user?.role === "siswa") {
+        const bab = item.babId;
+        const sudahPernahBenar = !!data.latihan[user.id]?.[bab]?.benar;
+        const n = (data.latihan[user.id]?.[bab]?.percobaan || 0) + 1;
+        await store.update({[`latihan/${user.id}/${bab}`]: {percobaan: n, benar: benar || sudahPernahBenar, waktu: store.now()}});
+      }
       render();
     } else if (f.id === "f-soal-bank") {
       const {bab} = f.dataset;
-      const babObj = BAB.find(b => b.id === bab);
+      const babObj = getDaftarBab().find(b => b.id === bab);
       if (!babObj?.soal) return;
 
       if (isSiswaTerkunciPelanggaran(user.id)) return snack("Akses ulangan kamu terkunci.");
@@ -2149,17 +2208,19 @@ document.addEventListener("click", async e => {
       latihanConfig.jumlah = Number(jml);
       const inp = $("#lat-jumlah");
       if (inp) inp.value = latihanConfig.jumlah;
-      render();
+      if (!latihanConfig.babIds?.length) latihanConfig.babIds = getDaftarBab().map(x => x.id);
+      jalankanGenerateLatihan();
     }
     else if (act === "toggle-lat-bab") {
-      pastikanSesiLatihan();
+      const semuaBab = getDaftarBab();
+      if (latihanConfig.babIds === null) latihanConfig.babIds = semuaBab.map(x => x.id);
       const set = new Set(latihanConfig.babIds);
       if (set.has(bab)) set.delete(bab); else set.add(bab);
-      latihanConfig.babIds = BAB.map(x => x.id).filter(x => set.has(x));
+      latihanConfig.babIds = semuaBab.map(x => x.id).filter(x => set.has(x));
       render();
     }
     else if (act === "lat-bab-all") {
-      latihanConfig.babIds = BAB.map(x => x.id);
+      latihanConfig.babIds = getDaftarBab().map(x => x.id);
       render();
     }
     else if (act === "lat-bab-clear") {
@@ -2167,16 +2228,8 @@ document.addEventListener("click", async e => {
       render();
     }
     else if (act === "regen-latihan") {
-      if (!latihanConfig.babIds?.length) latihanConfig.babIds = BAB.map(x => x.id);
-      latihanSession = {
-        soal: generateLatihanDariMateri(latihanConfig.babIds, latihanConfig.jumlah, latihanConfig.tipe),
-        jawaban: {},
-        dicek: {},
-        idx: 0,
-        selesaiSemua: false
-      };
-      snack(`Soal acak baru (${latihanSession.soal.length} soal) siap dikerjakan!`);
-      render();
+      if (!latihanConfig.babIds?.length) latihanConfig.babIds = getDaftarBab().map(x => x.id);
+      jalankanGenerateLatihan();
     }
     else if (act === "nav-latihan-acak") {
       latihanSession.idx = Number(idx);
@@ -2206,7 +2259,7 @@ document.addEventListener("click", async e => {
     } else if (act === "semua-bab") {
       if (user?.role !== "guru") return;
       const upd = {};
-      const jmlBab = Math.max(10, BAB.length);
+      const jmlBab = Math.max(10, getDaftarBab().length);
       for (let i = 1; i <= jmlBab; i++) {
         const bid = "b" + i;
         const lama = data.aturanMateri?.[bid] || {};
@@ -2235,6 +2288,13 @@ document.addEventListener("click", async e => {
       }
     }
   } catch (err) { snack("Gagal: " + err.message); }
+});
+
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "lat-jumlah") {
+    latihanConfig.jumlah = Math.max(1, Math.min(100, Number(t.value) || 10));
+  }
 });
 
 document.addEventListener("change", e => {
