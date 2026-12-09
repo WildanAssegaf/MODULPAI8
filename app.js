@@ -1,6 +1,8 @@
 (() => {
 "use strict";
-const DEMO = !FIREBASE_CONFIG.apiKey;
+
+const CFG = typeof FIREBASE_CONFIG !== "undefined" ? FIREBASE_CONFIG : {};
+const DEMO = !CFG.apiKey;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const HURUF = ["A","B","C","D","E"];
@@ -41,7 +43,7 @@ function snack(msg){
   snack.t = setTimeout(() => s.classList.remove("show"), 4000);
 }
 
-/* ---------- Penyimpanan: Firebase, atau demo ---------- */
+/* ---------- Penyimpanan: Firebase atau Demo ---------- */
 function demoStore(){
   const KEY = "lmspai-demo", subs = new Set();
   let mem = {};
@@ -70,21 +72,27 @@ function demoStore(){
     loginGuru: async () => sesi({role:"guru"}),
     logout: async () => sesi(null),
     online: id => { online = id; api.update({[`presence/${id}/${tab}`]: true}); },
-    offline: async () => { if (!online) return; const id = online; online = null;
-      await api.update({[`presence/${id}/${tab}`]: null, [`lastSeen/${id}`]: Date.now()}); },
+    offline: async () => {
+      if (!online) return;
+      const id = online; online = null;
+      await api.update({[`presence/${id}/${tab}`]: null, [`lastSeen/${id}`]: Date.now()});
+    },
     idToken: async () => ""
   };
   return api;
 }
 
 async function firebaseStore(){
-  for (const m of ["app","auth","database"]) await new Promise((ok, no) => {
-    const s = document.createElement("script");
-    s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`;
-    s.onload = ok; s.onerror = () => no(new Error("SDK Firebase gagal dimuat. Periksa internet."));
-    document.head.appendChild(s);
-  });
-  firebase.initializeApp(FIREBASE_CONFIG);
+  for (const m of ["app","auth","database"]) {
+    await new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`;
+      s.onload = ok;
+      s.onerror = () => no(new Error("SDK Firebase gagal dimuat. Periksa internet."));
+      document.head.appendChild(s);
+    });
+  }
+  if (!firebase.apps.length) firebase.initializeApp(CFG);
   const auth = firebase.auth(), db = firebase.database();
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   const get = async p => (await db.ref(p).get()).val();
@@ -141,22 +149,20 @@ async function firebaseStore(){
   };
 }
 
-/* ---------- Keadaan aplikasi ---------- */
-let store, user = null, subs = [], parallax = [];
+/* ---------- Keadaan Aplikasi ---------- */
+let store = null, user = null, subs = [], parallax = [];
 let data = {siswa:{}, nilai:{}, latihan:{}, materi:{}, presence:{}, lastSeen:{}, kunci:{}, aturanMateri:{}, pelanggaran:{}, klasemen:{}};
 let kunciSiswaCache = {};
 let guruTab = "pantau", filterKelas = "", csvSep = ";", autoBackup = false, backupTimer, backupInfo = "";
 let wakeLockSentinel = null, isAlertOpen = false, lastTabViolationAt = 0, lastLockSnapshot = "";
 
-// State pengerjaan Ulangan Harian (40 soal per bab)
-let draftUlangan = {}; // { b1: { 0: 1, 16: [0,2,3], ... } }
-let idxUlangan = {};   // { b1: 0 }
+let draftUlangan = {};
+let idxUlangan = {};
 
-// State Generator Latihan Soal Acak berbasis materi.js
 let latihanConfig = {
   jumlah: 10,
-  babIds: null,   // null = belum diinisialisasi; [] = sengaja dikosongkan user
-  tipe: "semua"   // "semua" | "pg" | "pgk" | "bs" | "sts"
+  babIds: null,
+  tipe: "semua"
 };
 let latihanSession = {
   soal: [],
@@ -175,7 +181,7 @@ const ICON = {
 };
 const MENU = [["beranda","Dashboard"],["materi","Materi"],["ulangan","Ulangan Harian"],["latihan","Latihan Soal"],["guru","Laman Guru"]];
 
-/* ---------- Utilitas Pengacakan & Generator Latihan Soal Berbasis materi.js ---------- */
+/* ---------- Generator Latihan Soal Acak Berbasis materi.js ---------- */
 function acakArray(arr){
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -244,7 +250,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
     const babLain = semuaBab.filter(x => x.id !== b.id);
     const poinLain = babLain.flatMap(x => ambilSemuaPoinBab(x).map(p => ({ ...p, babJudul: x.judul })));
 
-    // 1. PG: Analisis Konsep Utama Sub-Materi
+    // 1. PG: Konsep Utama Sub-Materi
     poinBab.forEach((p, idxP) => {
       const salahPool = acakArray(poinLain.map(x => x.teks).filter(t => t !== p.teks));
       const distraktor = [...salahPool.slice(0, 3), ...fallbackDistraktor].slice(0, 3);
@@ -267,7 +273,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       });
     });
 
-    // 2. PG: Identifikasi Sub-Pokok Bahasan dari Uraian Materi
+    // 2. PG: Identifikasi Sub-Pokok Bahasan
     poinBab.forEach((p, idxP) => {
       const subBenar = `${p.sub} (${babTag})`;
       const subLainPool = acakArray(
@@ -299,7 +305,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       });
     });
 
-    // 3. PG: Keterkaitan Dalil Al-Qur'an dengan Ringkasan Bab
+    // 3 & 4. PG: Dalil Al-Qur'an
     (b.ayat || []).forEach(ay => {
       const ref = Array.isArray(ay) ? ay[0] : String(ay);
       const surah = Array.isArray(ay) ? (ay[1] || "Al-Qur'an") : "Al-Qur'an";
@@ -320,7 +326,6 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
         });
       }
 
-      // 4. PG: Identifikasi Ayat Rujukan dari Fokus Kajian
       const ayatLain = acakArray(
         babLain.flatMap(x => (x.ayat || []).map(a => {
           const r = Array.isArray(a) ? a[0] : String(a);
@@ -344,7 +349,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       });
     });
 
-    // 5. PGK (Pilihan Ganda Kompleks): Memilih beberapa prinsip benar dari Bab ini
+    // 5. PGK (Pilihan Ganda Kompleks)
     if (poinBab.length >= 2) {
       const acakBenar = acakArray(poinBab);
       const jmlBenar = Math.min(3, acakBenar.length);
@@ -367,7 +372,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       });
     }
 
-    // 6. BS (Benar / Salah) berbasis fakta materi
+    // 6. BS (Benar / Salah)
     poinBab.forEach((p, idxP) => {
       const buatBenar = idxP % 2 === 0;
       if (buatBenar) {
@@ -397,7 +402,7 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
       }
     });
 
-    // 7. STS (Setuju / Tidak Setuju) berbasis sikap & penerapan materi
+    // 7. STS (Setuju / Tidak Setuju)
     poinBab.forEach((p, idxP) => {
       const positif = idxP % 2 === 1;
       if (positif) {
@@ -475,7 +480,7 @@ function pastikanSesiLatihan(){
   }
 }
 
-/* ---------- Logika Penilaian Multi-Tipe Soal (PG, PGK, BS, STS) ---------- */
+/* ---------- Penilaian Multi-Tipe Soal ---------- */
 function cekJawabanItem(item, ans){
   if (ans === undefined || ans === null) return false;
   if (item.tipe === "pgk") {
@@ -499,7 +504,7 @@ function hitungSkorBankSoal(babObj, jawabanMap){
   return { benar, total: daftar.length, skor };
 }
 
-/* ---------- Logika Kunci Materi, Jadwal Bab, & Pelanggaran Tab ---------- */
+/* ---------- Kunci Materi, Jadwal Bab, & Pelanggaran Tab ---------- */
 function isSiswaTerkunciPelanggaran(sid){
   return !!data.pelanggaran[sid]?.terkunci;
 }
@@ -563,7 +568,7 @@ function evaluasiUlanganBab(sid, babId, kunciDict){
   return { ada: true, percobaan, remidiKe, sisaRemidi, skor, lulus, bisaRemidi, selesaiFinal };
 }
 
-/* ---------- Perhitungan XP & Skor Podium (40% XP + 60% Nilai UH) ---------- */
+/* ---------- Perhitungan XP & Podium ---------- */
 function hitungXP(sid){
   const semuaBab = getDaftarBab();
   const mObj = data.materi[sid] || {};
@@ -608,7 +613,7 @@ function hitungDataKlasemen(sid, kunciDict){
 }
 
 async function sinkronKlasemenSiswa(){
-  if (user?.role !== "siswa" || !data.siswa[user.id]?.nama) return;
+  if (!store || user?.role !== "siswa" || !data.siswa[user.id]?.nama) return;
   const baru = hitungDataKlasemen(user.id, kunciSiswaCache);
   const lama = data.klasemen[user.id] || {};
   if (lama.xp !== baru.xp || lama.rataUH !== baru.rataUH || lama.skor !== baru.skor || lama.nama !== baru.nama || lama.kelas !== baru.kelas) {
@@ -617,7 +622,7 @@ async function sinkronKlasemenSiswa(){
 }
 
 async function sinkronSemuaKlasemenGuru(){
-  if (user?.role !== "guru") return;
+  if (!store || user?.role !== "guru") return;
   const upd = {};
   for (const id of Object.keys(data.siswa)) {
     if (!data.siswa[id]) continue;
@@ -636,7 +641,7 @@ function listen(){
   subs.forEach(f => f()); subs = [];
   data = {siswa:{}, nilai:{}, latihan:{}, materi:{}, presence:{}, lastSeen:{}, kunci:{}, aturanMateri:{}, pelanggaran:{}, klasemen:{}};
   kunciSiswaCache = {};
-  if (!user) return;
+  if (!user || !store) return;
   const on = (path, apply) => subs.push(store.watch(path, v => { apply(v || {}); refresh(path); }));
   if (user.role === "guru") {
     for (const k of Object.keys(data)) on(k, v => {
@@ -656,7 +661,7 @@ function listen(){
 }
 
 async function muatKunciSiswa(){
-  if (user?.role !== "siswa") return;
+  if (!store || user?.role !== "siswa") return;
   const nObj = data.nilai[user.id] || {};
   let berubah = false;
   for (const babId of Object.keys(nObj)) {
@@ -688,25 +693,31 @@ function refresh(path){
 }
 
 function header(){
+  const nav = $("#nav"), who = $("#who");
+  if (!nav || !who) return;
   const page = route().page;
-  $("#nav").innerHTML = MENU.map(([id,label]) =>
+  nav.innerHTML = MENU.map(([id,label]) =>
     `<a href="#${id}" ${page===id?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg><span>${label}</span></a>`).join("");
   if (user?.role === "siswa") {
     const nama = data.siswa[user.id]?.nama?.split(" ")[0] || "";
     const xp = hitungXP(user.id).total;
-    $("#who").innerHTML = `<span class="xp-badge">★ ${xp} XP</span><span>${esc(nama)}</span><button class="btn small tonal" data-act="keluar">Keluar</button>`;
+    who.innerHTML = `<span class="xp-badge">★ ${xp} XP</span><span>${esc(nama)}</span><button class="btn small tonal" data-act="keluar">Keluar</button>`;
   } else if (user?.role === "guru") {
-    $("#who").innerHTML = `<span>Guru</span><button class="btn small tonal" data-act="keluar">Keluar</button>`;
+    who.innerHTML = `<span>Guru</span><button class="btn small tonal" data-act="keluar">Keluar</button>`;
   } else {
-    $("#who").innerHTML = "";
+    who.innerHTML = "";
   }
 }
 
-const route = () => { const [page, arg] = location.hash.slice(1).split("/"); return {page: MENU.some(m => m[0]===page) ? page : "beranda", arg}; };
+const route = () => {
+  const [page, arg] = location.hash.slice(1).split("/");
+  return {page: MENU.some(m => m[0]===page) ? page : "beranda", arg};
+};
 
 function render(){
   header();
   const {page, arg} = route(), app = $("#app");
+  if (!app) return;
   const demo = DEMO ? `<div class="demo">Mode demo: Firebase belum diisi. Data hanya tersimpan di browser ini. Jangan dipakai untuk siswa.</div>` : "";
   if (page === "beranda") app.innerHTML = demo + beranda();
   else app.innerHTML = demo + `<main>${({materi, ulangan: () => soal("ulangan", arg), latihan: () => lamanLatihan(arg), guru: lamanGuru})[page](arg)}</main>`;
@@ -769,11 +780,13 @@ async function catatKeluarTab(){
   const terkunci = jumlah >= MAX_KELUAR_TAB;
 
   data.pelanggaran[user.id] = { jumlah, terkunci, bab: dipilih.id, waktu: now };
-  try {
-    await store.update({
-      [`pelanggaran/${user.id}`]: { jumlah, terkunci, bab: dipilih.id, waktu: store.now() }
-    });
-  } catch {}
+  if (store) {
+    try {
+      await store.update({
+        [`pelanggaran/${user.id}`]: { jumlah, terkunci, bab: dipilih.id, waktu: store.now() }
+      });
+    } catch {}
+  }
 
   isAlertOpen = true;
   try {
@@ -798,11 +811,8 @@ async function catatKeluarTab(){
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") {
-    catatKeluarTab();
-  } else if (document.visibilityState === "visible") {
-    kelolaWakeLock();
-  }
+  if (document.visibilityState === "hidden") catatKeluarTab();
+  else if (document.visibilityState === "visible") kelolaWakeLock();
 });
 
 setInterval(() => {
@@ -811,7 +821,7 @@ setInterval(() => {
   if (snap !== lastLockSnapshot) render();
 }, 10000);
 
-/* ---------- Komponen Podium Juara (40% XP + 60% Nilai UH) ---------- */
+/* ---------- Podium Juara ---------- */
 function blokPodiumJuara(){
   const entries = Object.entries(data.klasemen || {})
     .filter(([, v]) => v && v.nama)
@@ -866,7 +876,7 @@ function blokPodiumJuara(){
   </div>`;
 }
 
-/* ---------- Halaman Awal (Login) & Dashboard Siswa ---------- */
+/* ---------- Halaman Awal & Dashboard ---------- */
 const ikon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const POLA = [["s6","blue"],["s3",""],["s3","sky"],["s4",""],["s4","cyan"],["s4",""],["s3","sky"],["s3",""],["s6","deep"]];
 
@@ -905,7 +915,7 @@ function layarLoginIndex(){
       </div>
       <div class="tile cyan s4">
         <h3>2. Latihan Soal Acak</h3>
-        <p style="margin-top:6px;font-size:.9rem">Buka menu <b>Latihan Soal</b> di bilah navigasi atas untuk meng-generate soal acak bebas jumlahnya dari materi.</p>
+        <p style="margin-top:6px;font-size:.9rem">Buka menu <a href="#latihan"><b>Latihan Soal</b></a> untuk meng-generate soal acak bebas jumlahnya dari materi.</p>
       </div>
       <div class="tile sun s4">
         <h3>3. Ulangan &amp; Podium</h3>
@@ -992,7 +1002,7 @@ function tentukanLangkahBerikutnya(sid){
       label: "Menunggu Jadwal Guru",
       judul: "Belum Ada Bab Materi yang Dibuka",
       deskripsi: "Semua bab materi saat ini masih dikunci atau menunggu jadwal buka dari Guru PAI. Kamu dapat berlatih melalui menu Latihan Soal di bilah navigasi.",
-      ctaUtama: { href: "#materi", teks: "Lihat Jadwal Bab" },
+      ctaUtama: { href: "#latihan", teks: "Buka Latihan Soal Acak" },
       ctaKedua: null
     };
   }
@@ -1266,7 +1276,7 @@ async function muatAyat(el){
   box.innerHTML = `<p class="arab" lang="ar" dir="rtl">${esc(t.arab)}</p><p class="arti"><b>Artinya:</b> ${esc(t.arti)}</p>`;
 }
 
-/* ---------- Masuk siswa, Komponen Opsi, & Ulangan Harian (Tanpa Tombol Latihan Soal) ---------- */
+/* ---------- Form Siswa, Opsi Soal, & Ulangan Harian ---------- */
 function formSiswa(){
   return `<div class="bento"><form class="card s7" id="f-siswa"><h3>Masuk siswa</h3>
   <div class="fields"><div><label for="kls">Kelas</label><input id="kls" required placeholder="8A"></div>
@@ -1346,7 +1356,6 @@ function soal(jenis, id){
     </div>`;
   }
 
-  /* ---- MODE BANK SOAL 40 SOAL HOTS ULANGAN HARIAN ---- */
   if (Array.isArray(dipilih.soal) && dipilih.soal.length > 0) {
     const bank = dipilih.soal;
     const totalSoal = bank.length;
@@ -1453,7 +1462,6 @@ function soal(jenis, id){
     </div>`;
   }
 
-  /* ---- FALLBACK JIKA BAB BELUM MEMILIKI ARRAY `soal` ---- */
   const s = dipilih.ulangan;
   const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
   const terkunci = ev.ada && !ev.bisaRemidi;
@@ -1503,7 +1511,7 @@ function soal(jenis, id){
 function lamanLatihan(){
   const semuaBab = getDaftarBab();
   if (!semuaBab.length) {
-    return `<h2>Latihan Soal Acak</h2><div class="card"><p>Data materi pada <code>materi.js</code> belum dimuat.</p></div>`;
+    return `<h2>Latihan Soal Acak</h2><div class="card"><p>Data materi pada <code>materi.js</code> belum terbaca. Pastikan file <code>materi.js</code> berada di folder yang sama dengan <code>index.html</code>.</p></div>`;
   }
 
   pastikanSesiLatihan();
@@ -1666,7 +1674,7 @@ function lamanLatihan(){
   </div>`;
 }
 
-/* ---------- Export CSV Progres & Nilai (Kompatibel Excel Indonesia: ; & 80% / 20%) ---------- */
+/* ---------- Export CSV Progres & Nilai ---------- */
 function downloadCSV(sep = ";"){
   const list = urutSiswa();
   if (!list.length) return snack("Belum ada data siswa untuk diunduh.");
@@ -1686,29 +1694,11 @@ function downloadCSV(sep = ";"){
   };
 
   const header = [
-    "Kelas",
-    "Absen",
-    "Nama Siswa",
-    "Progres Materi",
-    "Total XP",
-    "UH Bab 1",
-    "UH Bab 2",
-    "UH Bab 3",
-    "UH Bab 4",
-    "UH Bab 5",
-    "Rata-rata UH Sem 1",
-    "PSAS Sem 1 (Awal Semester)",
-    "Akhir Semester 1",
-    "Nilai Fix Sem 1 (80% UH + 20% PSAS)",
-    "UH Bab 6",
-    "UH Bab 7",
-    "UH Bab 8",
-    "UH Bab 9",
-    "UH Bab 10",
-    "Rata-rata UH Sem 2",
-    "PSAS Sem 2 (Awal Semester)",
-    "Akhir Semester 2",
-    "Nilai Fix Sem 2 (80% UH + 20% PSAS)",
+    "Kelas","Absen","Nama Siswa","Progres Materi","Total XP",
+    "UH Bab 1","UH Bab 2","UH Bab 3","UH Bab 4","UH Bab 5",
+    "Rata-rata UH Sem 1","PSAS Sem 1 (Awal Semester)","Akhir Semester 1","Nilai Fix Sem 1 (80% UH + 20% PSAS)",
+    "UH Bab 6","UH Bab 7","UH Bab 8","UH Bab 9","UH Bab 10",
+    "Rata-rata UH Sem 2","PSAS Sem 2 (Awal Semester)","Akhir Semester 2","Nilai Fix Sem 2 (80% UH + 20% PSAS)",
     "Nilai Fix Akhir"
   ];
 
@@ -1730,29 +1720,11 @@ function downloadCSV(sep = ";"){
     const fFixAkhir = `=IF(W${r}=0${argSep}N${r}${argSep}ROUND((N${r}+W${r})/2${argSep}2))`;
 
     const row = [
-      amanTeks(s.kelas),
-      s.absen,
-      amanTeks(s.nama),
-      `${xp.jmlMateri}/${semuaBab.length}`,
-      xp.total,
-      nilaiUH(1),
-      nilaiUH(2),
-      nilaiUH(3),
-      nilaiUH(4),
-      nilaiUH(5),
-      fAvgSem1,
-      "",
-      "",
-      fFixSem1,
-      nilaiUH(6),
-      nilaiUH(7),
-      nilaiUH(8),
-      nilaiUH(9),
-      nilaiUH(10),
-      fAvgSem2,
-      "",
-      "",
-      fFixSem2,
+      amanTeks(s.kelas), s.absen, amanTeks(s.nama), `${xp.jmlMateri}/${semuaBab.length}`, xp.total,
+      nilaiUH(1), nilaiUH(2), nilaiUH(3), nilaiUH(4), nilaiUH(5),
+      fAvgSem1, "", "", fFixSem1,
+      nilaiUH(6), nilaiUH(7), nilaiUH(8), nilaiUH(9), nilaiUH(10),
+      fAvgSem2, "", "", fFixSem2,
       fFixAkhir
     ];
     rows.push(row.map(csvEscape).join(sep));
@@ -1773,7 +1745,7 @@ function downloadCSV(sep = ";"){
   snack(`File CSV (${labelKelas.replace("_", " ")}) berhasil diunduh.`);
 }
 
-/* ---------- Laman guru ---------- */
+/* ---------- Laman Guru ---------- */
 function lamanGuru(){
   if (user?.role !== "guru") return `<h2>Laman Guru</h2>
     <div class="bento"><form class="card s7" id="f-guru">
@@ -1819,14 +1791,7 @@ function lamanGuru(){
     <div class="table">
       <table>
         <thead>
-          <tr>
-            <th>Bab</th>
-            <th>Judul Materi</th>
-            <th>Status Saat Ini</th>
-            <th>Mode Akses</th>
-            <th>Jadwal Buka</th>
-            <th>Jadwal Kunci</th>
-          </tr>
+          <tr><th>Bab</th><th>Judul Materi</th><th>Status Saat Ini</th><th>Mode Akses</th><th>Jadwal Buka</th><th>Jadwal Kunci</th></tr>
         </thead>
         <tbody>
           ${daftarBabKunci.map(b => {
@@ -1937,7 +1902,7 @@ function guruBody(){
       return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${semuaBab.length}`, `<b>${xp.total} XP</b>`, ...sel, dinilai.length ? Math.round(dinilai.reduce((a,b)=>a+b,0)/dinilai.length) : "-"];
     });
   }
-  el.innerHTML = `<div class="card">${filter}${atas}${rows.length ? `<div class="table"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tbody></table></div>` : `<p>Belum ada siswa. Tambahkan lewat tab Data siswa.</p>`}</div>`;
+  el.innerHTML = `<div class="card">${filter}${atas}${rows.length ? `<div class="table"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p>Belum ada siswa. Tambahkan lewat tab Data siswa.</p>`}</div>`;
 }
 
 async function tambahSiswa(daftar){
@@ -1960,7 +1925,7 @@ async function tambahSiswa(daftar){
 }
 
 async function backup(){
-  if (!APPSCRIPT_URL || DEMO) return snack("Isi FIREBASE_CONFIG dan APPSCRIPT_URL di index.html dulu.");
+  if (typeof APPSCRIPT_URL === "undefined" || !APPSCRIPT_URL || DEMO) return snack("Isi FIREBASE_CONFIG dan APPSCRIPT_URL di index.html dulu.");
   const semuaBab = getDaftarBab();
   const info = t => { backupInfo = t; const e = $("#b-info"); if (e) e.textContent = t; };
   info("Mengirim data...");
@@ -2039,6 +2004,7 @@ document.addEventListener("submit", async e => {
   const f = e.target, btn = $("button.btn", f); if (btn) btn.disabled = true;
   try {
     if (f.id === "f-siswa") {
+      if (!store) return snack("Koneksi server sedang disiapkan, coba sesaat lagi.");
       const id = await store.loginSiswa(kunciMasuk($("#kls").value, $("#abs").value, $("#nm").value));
       if (!id) return snack("Data tidak cocok. Periksa kelas, nomor absen, dan ejaan nama, atau hubungi guru.");
       user = {role:"siswa", id};
@@ -2047,6 +2013,7 @@ document.addEventListener("submit", async e => {
       render();
       snack("Berhasil masuk! Selamat datang di Dashboard.");
     } else if (f.id === "f-guru") {
+      if (!store) return snack("Koneksi server sedang disiapkan, coba sesaat lagi.");
       await store.loginGuru($("#em").value, $("#pw").value);
       user = {role:"guru"}; listen(); render();
     } else if (f.id === "f-tambah") {
@@ -2090,7 +2057,7 @@ document.addEventListener("submit", async e => {
 
       latihanSession.dicek[curIdx] = true;
       const benar = cekJawabanItem(item, ans);
-      if (user?.role === "siswa") {
+      if (store && user?.role === "siswa") {
         const bab = item.babId;
         const sudahPernahBenar = !!data.latihan[user.id]?.[bab]?.benar;
         const n = (data.latihan[user.id]?.[bab]?.percobaan || 0) + 1;
@@ -2195,8 +2162,9 @@ document.addEventListener("click", async e => {
   try {
     if (act === "keluar") {
       subs.forEach(f => f()); subs = [];
-      if (user.role === "siswa") await store.offline();
-      await store.logout(); user = null; autoBackup = false; clearTimeout(backupTimer);
+      if (store && user?.role === "siswa") await store.offline();
+      if (store) await store.logout();
+      user = null; autoBackup = false; clearTimeout(backupTimer);
       latihanSession = { soal: [], jawaban: {}, dicek: {}, idx: 0, selesaiSemua: false };
       listen(); location.hash = "beranda"; render();
     } else if (act === "pilih") { location.hash = `${jenis}/${bab}`; }
@@ -2345,10 +2313,18 @@ addEventListener("pointermove", e => {
 
 addEventListener("hashchange", () => { scrollTo(0,0); render(); });
 
+// Render langsung agar menu & halaman langsung muncul tanpa menunggu Firebase
+render();
+
 (async () => {
   try {
     store = DEMO ? demoStore() : await firebaseStore();
-    user = await store.restore(); listen(); render();
-  } catch (e) { $("#app").innerHTML = `<main><h2>Aplikasi belum bisa dibuka</h2><p>${esc(e.message)}</p></main>`; }
+    user = await store.restore();
+    listen();
+    render();
+  } catch (e) {
+    const app = $("#app");
+    if (app) app.innerHTML = `<main><div class="card"><h2>Aplikasi belum bisa dibuka</h2><p>${esc(e.message)}</p></div></main>`;
+  }
 })();
 })();
