@@ -2239,10 +2239,557 @@ const BAB = [
   {
     id: "b5",
     judul: "Meneladani Produktivitas Karya dan Literasi Masa Keemasan Islam",
-    ringkas: "Sejarah peradaban Islam pada masa Bani Abbasiyah dan semangat literasi ilmu pengetahuan.",
-    isi: [["Materi Bab 5", "Konten dan 40 soal HOTS Bab 5 siap ditambahkan pada tahap berikutnya."]],
-    ayat: [["96:1", "al-Alaq"]],
-    ulangan: { q: "Contoh soal Bab 5 (menunggu pembaruan 40 soal Bab 5).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 },
-    latihan: { q: "Contoh latihan Bab 5 (menunggu pembaruan 40 soal Bab 5).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 }
-  }
+    ringkas: "Menelaah kemajuan ilmu pengetahuan dan budaya literasi pada masa Daulah Abbasiyah, peran Baitul Hikmah, kontribusi ilmuwan muslim, serta mengaktualisasikan semangat Q.S. al-Alaq/96:1–5, Q.S. al-Mujadilah/58:11, dan Q.S. az-Zumar/39:9 dalam berkarya.",
+    isi: [
+      [
+        "1. Landasan Al-Qur'an tentang Literasi dan Ilmu Pengetahuan",
+        [
+          "Q.S. al-Alaq/96:1–5 menegaskan bahwa wahyu pertama yang diturunkan kepada Nabi Muhammad saw. adalah perintah membaca (iqra') serta pemuliaan terhadap pena (al-qalam) sebagai sarana mengikat dan mewariskan ilmu pengetahuan.",
+          "Q.S. al-Mujadilah/58:11 menjelaskan bahwa Allah Swt. mengangkat derajat orang-orang yang beriman dan berilmu pengetahuan beberapa derajat, sedangkan Q.S. az-Zumar/39:9 menegaskan perbedaan mendasar antara orang yang berilmu (ulul albab) dengan orang yang tidak berilmu."
+        ]
+      ],
+      [
+        "2. Kejayaan Peradaban Islam Masa Daulah Abbasiyah",
+        [
+          "Masa Keemasan Islam (The Golden Age of Islam) mencapai puncaknya pada era Daulah Abbasiyah (750–1258 M) dengan pusat pemerintahan dan peradaban di Kota Baghdad, terutama pada masa Khalifah Harun ar-Rasyid dan Khalifah Al-Ma'mun.",
+          "Kemajuan ini didorong oleh kecintaan para pemimpin pada ilmu, penghargaan tinggi terhadap penulis dan penerjemah buku, keterbukaan menyerap khazanah ilmu dari berbagai peradaban, serta harmonisasi antara ilmu agama dan sains."
+        ]
+      ],
+      [
+        "3. Baitul Hikmah sebagai Pusat Riset dan Literasi Dunia",
+        [
+          "Baitul Hikmah di Baghdad berkembang dari perpustakaan istana menjadi akademi ilmu pengetahuan, pusat penerjemahan naskah (Yunani, Persia, India, dan Suryani ke dalam bahasa Arab), laboratorium observasi, serta pusat penulisan karya ilmiah orisinal.",
+          "Para ilmuwan tidak sekadar menerjemahkan naskah kuno, tetapi menguji ulang teori-teori lama melalui eksperimen nyata dan melahirkan temuan baru yang melampaui peradaban sebelumnya."
+        ]
+      ],
+      [
+        "4. Tokoh Ilmuwan Muslim dan Karya Monumentalnya",
+        [
+          "Bidang Sains dan Matematika: Al-Khawarizmi (penulis Al-Jabr wal Muqabalah, perintis aljabar dan algoritma), Ibnu Sina (penulis Al-Qanun fi ath-Thibb, ensiklopedia kedokteran), Jabir bin Hayyan (perintis metode eksperimen kimia), Al-Biruni (ahli astronomi dan geografi), serta Ibnu al-Haitsam (perintis ilmu optik modern).",
+          "Bidang Ilmu Agama dan Humaniora: Imam Al-Bukhari (penyusun Shahih al-Bukhari dengan metodologi kritik sanad dan matan yang sangat ketat) serta Imam Al-Ghazali (penulis Ihya Ulumuddin yang memadukan ilmu syariat, akhlak, dan penyucian jiwa)."
+        ]
+      ],
+      [
+        "5. Aktualisasi Literasi dan Produktivitas Karya bagi Pelajar",
+        [
+          "Budaya literasi tidak berhenti pada kemampuan mengeja teks, melainkan kemampuan memahami, memverifikasi kebenaran informasi (tabayyun), menganalisis secara kritis, dan menuangkannya menjadi karya yang bermanfaat.",
+          "Pelajar muslim masa kini dapat meneladani semangat Baitul Hikmah dengan gemar membaca buku bermutu, menulis ringkasan atau artikel edukatif, membuat infografis pelajaran, dan menjauhi plagiarisme."
+        ]
+      ]
+    ],
+    ayat: [
+      ["96:1", "al-Alaq"],
+      ["58:11", "al-Mujadilah"],
+      ["39:9", "az-Zumar"]
+    ],
+    soal: [
+      /* ================= 1–16: PILIHAN GANDA (PG) ================= */
+      {
+        no: 1,
+        tipe: "pg",
+        level: "Middle",
+        q: "Wahyu pertama yang diturunkan kepada Rasulullah saw. dalam Q.S. al-Alaq/96:1–5 diawali dengan perintah 'Iqra'' (bacalah) dan menyebutkan 'al-qalam' (pena) sebagai sarana pengajaran Allah kepada manusia. Makna strategis keterpaduan membaca dan menulis dalam ayat tersebut bagi kemajuan peradaban adalah...",
+        o: [
+          "Kemampuan menulis hanya diperlukan oleh kalangan sejarawan istana agar peristiwa kerajaan tercatat rapi",
+          "Menjadikan budaya membaca sebagai pintu masuk ilmu dan budaya menulis sebagai sarana mengikat serta mewariskan ilmu lintas generasi",
+          "Membaca ayat Al-Qur'an sudah mencukupi kebutuhan ilmu pengetahuan sehingga umat Islam tidak perlu menulis buku sains",
+          "Penggunaan pena hanya diperbolehkan untuk menyalin naskah sastra kuno tanpa perlu mengembangkan riset baru"
+        ],
+        k: 1,
+        pembahasan: "Perintah 'iqra'' (membaca) dan penyebutan 'al-qalam' (pena) dalam Q.S. al-Alaq/96:1–5 menjadi fondasi literasi utuh: menyerap pengetahuan lewat membaca dan mendokumentasikannya lewat tulisan."
+      },
+      {
+        no: 2,
+        tipe: "pg",
+        level: "Hard",
+        q: "Q.S. al-Mujadilah/58:11 menyatakan bahwa Allah Swt. akan meninggikan derajat orang-orang yang beriman di antaramu dan orang-orang yang diberi ilmu pengetahuan beberapa derajat. Mengapa ayat tersebut menggandengkan 'iman' dan 'ilmu' secara berurutan?",
+        o: [
+          "Karena ilmu pengetahuan baru bernilai apabila dipelajari oleh orang yang telah menghafal seluruh isi kitab fikih",
+          "Karena derajat kemuliaan di hadapan Allah tidak dapat dicapai melalui jalur penelitian sains dan teknologi",
+          "Keimanan yang kokoh dan ilmu pengetahuan yang bermanfaat saling menopang sehingga ilmu diarahkan untuk kemaslahatan, bukan kerusakan",
+          "Karena orang yang beriman tidak perlu belajar keras untuk menguasai keterampilan hidup di dunia"
+        ],
+        k: 2,
+        pembahasan: "Iman berfungsi sebagai kompas moral agar ilmu pengetahuan tidak disalahgunakan untuk merusak alam atau menzalimi sesama, sementara ilmu memperkuat kualitas pengabdian orang beriman."
+      },
+      {
+        no: 3,
+        tipe: "pg",
+        level: "Middle",
+        q: "Dalam Q.S. az-Zumar/39:9 diajukan pertanyaan retoris, 'Adakah sama orang-orang yang mengetahui dengan orang-orang yang tidak mengetahui?' dan ditegaskan bahwa hanya 'ulul albab' (orang-orang yang berakal sehat) yang dapat menerima pelajaran. Karakter utama seorang pelajar yang mencerminkan 'ulul albab' adalah...",
+        o: [
+          "Orang yang berilmu menggunakan akal sehatnya untuk merenungi tanda kekuasaan Allah, bersikap kritis, dan memperbaiki akhlaknya",
+          "Mengumpulkan banyak gelar akademik agar dipandang lebih tinggi status sosialnya daripada masyarakat sekitar",
+          "Menerima setiap informasi yang viral di internet tanpa pernah memeriksa kebenaran sumbernya",
+          "Menyimpan catatan pelajaran hanya untuk diri sendiri agar teman sekelas tidak mendapatkan nilai yang sama"
+        ],
+        k: 0,
+        pembahasan: "'Ulul albab' adalah pribadi yang memadukan ketajaman nalar intelektual dengan kesadaran spiritual sehingga ilmunya melahirkan kebijaksanaan."
+      },
+      {
+        no: 4,
+        tipe: "pg",
+        level: "Hard",
+        q: "Pada masa pemerintahan Khalifah Al-Ma'mun, Baitul Hikmah di Baghdad tidak hanya menjadi tempat penyimpanan naskah dari Yunani, Persia, dan India, tetapi juga menjadi pusat penelitian aktif. Faktor pembeda paling penting yang membuat ilmuwan Baitul Hikmah mampu melampaui ilmuwan peradaban sebelumnya adalah...",
+        o: [
+          "Menutup diri sepenuhnya dari seluruh karya ilmiah yang berasal dari luar Jazirah Arab",
+          "Melarang para ilmuwan berdiskusi mengenai masalah astronomi dan matematika di ruang publik",
+          "Menyalin naskah kuno secara apa adanya tanpa pernah menguji kebenaran isinya melalui pengamatan",
+          "Menjadi pusat penerjemahan kritis yang menguji ulang teori lama lewat eksperimen nyata hingga melahirkan temuan orisinal baru"
+        ],
+        k: 3,
+        pembahasan: "Ilmuwan Abbasiyah bersikap selektif dan kritis: mereka menerjemahkan karya klasik, mengujinya dengan observasi/eksperimen, lalu menyusun teori baru yang jauh lebih akurat."
+      },
+      {
+        no: 5,
+        tipe: "pg",
+        level: "Middle",
+        q: "Muhammad bin Musa al-Khawarizmi menulis kitab monumental 'Al-Kitab al-Mukhtashar fi Hisab al-Jabr wal-Muqabalah' serta memperkenalkan sistem angka desimal dan angka nol ke dunia luas. Dampak paling nyata karya Al-Khawarizmi terhadap peradaban digital abad ke-21 adalah...",
+        o: [
+          "Penemuan teknik pembuatan kertas berbahan serat bambu untuk percetakan surat kabar",
+          "Pengembangan konsep aljabar dan algoritma yang menjadi fondasi utama pemrograman komputer dan kecerdasan buatan",
+          "Penyusunan ensiklopedia anatomi organ dalam manusia untuk keperluan bedah modern",
+          "Perumusan hukum pembiasan cahaya pada lensa kamera fotografi"
+        ],
+        k: 1,
+        pembahasan: "Istilah 'algebra' berasal dari judul kitab Al-Khawarizmi (Al-Jabr), sedangkan istilah 'algorithm' berasal dari pelafalan Latin namanya (Algoritmi), yang menjadi dasar komputasi modern."
+      },
+      {
+        no: 6,
+        tipe: "pg",
+        level: "Hard",
+        q: "Ibnu Sina menyusun kitab 'Al-Qanun fi ath-Thibb' (The Canon of Medicine) yang dijadikan buku rujukan utama fakultas kedokteran di Eropa dan dunia Islam selama berabad-abad. Kontribusi metodologis paling menonjol dalam karya Ibnu Sina tersebut adalah...",
+        o: [
+          "Mengandalkan jimat dan ramalan perbintangan untuk mendiagnosis penyakit menular",
+          "Menolak seluruh penggunaan obat-obatan herbal alami dalam proses penyembuhan pasien",
+          "Al-Qanun fi ath-Thibb menyusun diagnosis penyakit, farmakologi, dan uji klinis obat secara sistematis dan terukur",
+          "Membatasi layanan pengobatan rumah sakit hanya bagi keluarga pejabat kerajaan"
+        ],
+        k: 2,
+        pembahasan: "Ibnu Sina mensistematisasi ilmu kedokteran berbasis observasi gejala klinis, karantina penyakit menular, serta standar pengujian efektivitas obat."
+      },
+      {
+        no: 7,
+        tipe: "pg",
+        level: "Hard",
+        q: "Jabir bin Hayyan dikenal luas sebagai perintis ilmu kimia modern karena mengubah praktik alkimia kuno yang penuh spekulasi menjadi disiplin ilmu yang terukur. Perubahan mendasar yang diperkenalkan Jabir bin Hayyan adalah...",
+        o: [
+          "Menerapkan metode eksperimen laboratorium yang teliti, penimbangan akurat, serta proses distilasi dan kristalisasi",
+          "Menyembunyikan seluruh rumus reaksi kimia agar tidak dapat dipelajari oleh murid-muridnya",
+          "Menyatakan bahwa seluruh logam dapat diubah menjadi emas murni hanya dengan mantra",
+          "Menghapuskan penggunaan alat-alat gelas dalam penelitian zat cair"
+        ],
+        k: 0,
+        pembahasan: "Jabir bin Hayyan meletakkan dasar metode ilmiah dalam kimia melalui eksperimen berulang, pencatatan hasil, serta pengembangan peralatan distilasi."
+      },
+      {
+        no: 8,
+        tipe: "pg",
+        level: "Hard",
+        q: "Al-Biruni merupakan ilmuwan serbabisa pada masa Keemasan Islam yang menguasai astronomi, matematika, fisika, dan antropologi. Salah satu pencapaiannya yang mengagumkan para ilmuwan modern adalah...",
+        o: [
+          "Menemukan mesin cetak bergerak berbahan logam untuk menggandakan mushaf Al-Qur'an",
+          "Menyusun kamus lengkap bahasa Eropa kuno untuk keperluan perdagangan sutra",
+          "Merancang kapal selam bertenaga uap untuk menjelajahi dasar Samudra Hindia",
+          "Menghitung keliling bumi menggunakan metode trigonometri dari puncak gunung dengan tingkat ketelitian mendekati perhitungan satelit modern"
+        ],
+        k: 3,
+        pembahasan: "Al-Biruni mengukur radius dan keliling bumi menggunakan sudut kemiringan ufuk dari puncak bukit dengan hasil yang sangat akurat dibanding pengukuran modern."
+      },
+      {
+        no: 9,
+        tipe: "pg",
+        level: "Middle",
+        q: "Dalam menyusun kitab 'Shahih al-Bukhari', Imam Al-Bukhari menempuh perjalanan ribuan kilometer ke berbagai negeri untuk menemui para perawi hadis dan menyeleksi ratusan ribu riwayat dengan standar kejujuran yang sangat ketat. Prinsip ilmiah Imam Al-Bukhari yang paling relevan diterapkan pelajar saat menerima berita di media sosial adalah...",
+        o: [
+          "Segera menyebarkan berita yang tampak menarik agar menjadi orang pertama yang memberi kabar di grup",
+          "Melakukan verifikasi ketat terhadap kredibilitas sumber penyampai berita (sanad) maupun kesesuaian isi informasi (matan) sebelum mempercayainya",
+          "Mempercayai setiap tulisan yang menggunakan bahasa Arab tanpa perlu mengecek kebenaran rujukannya",
+          "Menolak seluruh informasi yang berasal dari luar lingkungan sekolah sendiri"
+        ],
+        k: 1,
+        pembahasan: "Kritik sanad (kepercayaan sumber) dan matan (kebenaran isi) yang diterapkan Imam Al-Bukhari merupakan teladan literasi informasi (anti-hoaks) paling kuat bagi generasi digital."
+      },
+      {
+        no: 10,
+        tipe: "pg",
+        level: "Hard",
+        q: "Pada masa Daulah Abbasiyah, seorang ulama fikih atau tafsir sering kali juga menguasai astronomi, kedokteran, atau matematika, demikian pula sebaliknya. Fenomena tersebut menunjukkan paradigma keilmuan Islam masa keemasan yang...",
+        o: [
+          "Menganggap ilmu pengetahuan alam lebih utama sehingga ilmu agama boleh ditinggalkan",
+          "Memisahkan secara kaku antara lembaga pendidikan agama dan pusat penelitian sains",
+          "Memandang seluruh ilmu yang bermanfaat sebagai satu kesatuan untuk mengenal kebesaran Allah dan memakmurkan bumi",
+          "Mewajibkan setiap warga negara menghafal seluruh cabang ilmu sebelum boleh bekerja"
+        ],
+        k: 2,
+        pembahasan: "Peradaban Islam masa keemasan tidak mengenal dikotomi ilmu; ayat qauliyah (Al-Qur'an) dan ayat kauniyah (alam semesta) dipelajari secara harmonis."
+      },
+      {
+        no: 11,
+        tipe: "pg",
+        level: "Middle",
+        q: "Salah satu kebijakan unik para khalifah Daulah Abbasiyah seperti Harun ar-Rasyid dan Al-Ma'mun untuk memacu produktivitas karya tulis adalah memberikan imbalan emas seberat buku yang berhasil diterjemahkan atau ditulis. Dampak langsung dari kebijakan tersebut adalah...",
+        o: [
+          "Dukungan penuh para khalifah memicu lahirnya ribuan karya tulis, berkembangnya industri kertas, dan tumbuhnya perpustakaan umum",
+          "Para ilmuwan berhenti melakukan penelitian lapangan karena hanya fokus menyalin sampul buku yang tebal",
+          "Perpustakaan hanya dapat dikunjungi oleh kalangan bangsawan yang memiliki kekayaan melimpah",
+          "Masyarakat meninggalkan aktivitas perdagangan dan pertanian secara keseluruhan"
+        ],
+        k: 0,
+        pembahasan: "Apresiasi tinggi terhadap karya intelektual mendorong ledakan penerbitan buku, industri kertas di Baghdad, dan melek huruf yang luas di masyarakat."
+      },
+      {
+        no: 12,
+        tipe: "pg",
+        level: "Hard",
+        q: "Runtuhnya Kota Baghdad akibat serangan pasukan Mongol pada tahun 1258 M mengakibatkan hancurnya Baitul Hikmah dan hilangnya jutaan naskah berharga. Jika dikaji secara historis, salah satu faktor internal yang memperlemah ketahanan peradaban Abbasiyah menjelang peristiwa tersebut adalah...",
+        o: [
+          "Terlalu banyaknya sekolah dan perpustakaan gratis yang didirikan di seluruh provinsi",
+          "Kebiasaan para ilmuwan mencatat hasil penelitian dalam berbagai bahasa daerah",
+          "Terbukanya kerja sama perdagangan dengan negara-negara di kawasan Asia Timur",
+          "Persatuan internal yang melemah akibat konflik kekuasaan dan menurunnya etos riset di kalangan generasi penerus"
+        ],
+        k: 3,
+        pembahasan: "Perpecahan internal, perebutan kekuasaan, dan melemahnya semangat inovasi keilmuan membuat peradaban rapuh saat menghadapi ancaman eksternal."
+      },
+      {
+        no: 13,
+        tipe: "pg",
+        level: "Middle",
+        q: "Sebuah survei literasi sekolah menunjukkan bahwa siswa menghabiskan rata-rata 4 jam sehari membaca unggahan singkat di media sosial, tetapi kesulitan memahami bacaan buku pelajaran sepanjang dua halaman. Langkah paling efektif untuk meneladani budaya literasi masa keemasan Islam dalam mengatasi kondisi ini adalah...",
+        o: [
+          "Menghapus seluruh mata pelajaran yang membutuhkan tugas membaca buku referensi",
+          "Mengubah kebiasaan membaca pasif menjadi literasi aktif dengan membaca buku utuh secara bertahap dan menuliskan poin-poin intisarinya",
+          "Membeli puluhan buku tebal untuk ditumpuk di kamar tanpa perlu membuat jadwal membacanya",
+          "Mengandalkan ringkasan instan buatan orang lain setiap kali menghadapi ujian sekolah"
+        ],
+        k: 1,
+        pembahasan: "Literasi sejati melatih daya fokus mendalam (deep reading) dan mengikat pemahaman melalui kegiatan merangkum atau menulis catatan."
+      },
+      {
+        no: 14,
+        tipe: "pg",
+        level: "Hard",
+        q: "Para ilmuwan muslim masa keemasan seperti Imam Al-Ghazali dan Al-Biruni terkenal memiliki sifat 'tawadhu' ilmiah' (kerendahan hati intelektual), di mana mereka tidak segan mengakui keterbatasan pengetahuannya dan mencantumkan nama guru atau rujukan sebelumnya. Nilai karakter yang dapat dipetik pelajar dari sikap tersebut adalah...",
+        o: [
+          "Ilmuwan yang hebat tidak perlu menerima masukan atau koreksi dari siapa pun",
+          "Mengakui sumber rujukan akan mengurangi nilai orisinalitas karya tulis seseorang",
+          "Menyadari bahwa ilmu yang dimiliki manusia sangat sedikit dibanding ilmu Allah sehingga terhindar dari sifat sombong dan plagiarisme",
+          "Pelajar sebaiknya menunda menulis karya sebelum menguasai seluruh cabang ilmu di dunia"
+        ],
+        k: 2,
+        pembahasan: "Kerendahan hati ilmiah melahirkan kejujuran akademik (mencantumkan referensi) serta keterbukaan untuk terus belajar sepanjang hayat."
+      },
+      {
+        no: 15,
+        tipe: "pg",
+        level: "Hard",
+        q: "Ibnu al-Haitsam (Alhazen) menulis 'Kitab al-Manazir' yang membuktikan bahwa manusia melihat benda karena cahaya memantul dari benda menuju mata, sekaligus mengoreksi teori Yunani kuno yang keliru. Metode kerja Ibnu al-Haitsam yang menjadikannya pelopor metode ilmiah modern adalah...",
+        o: [
+          "Menguji setiap hipotesis melalui eksperimen terkontrol yang dapat diulang dan dibuktikan secara matematis",
+          "Menerima pendapat filsuf terdahulu secara mutlak tanpa berani melakukan pengujian ulang",
+          "Menyimpulkan gejala alam hanya berdasarkan perdebatan lisan tanpa menggunakan alat bantu",
+          "Menolak seluruh pengamatan indrawi karena dianggap selalu menipu akal manusia"
+        ],
+        k: 0,
+        pembahasan: "Ibnu al-Haitsam menegaskan bahwa kebenaran ilmiah tidak ditentukan oleh senioritas tokoh, melainkan oleh bukti eksperimen dan penalaran matematis."
+      },
+      {
+        no: 16,
+        tipe: "pg",
+        level: "Middle",
+        q: "Pengurus OSIS ingin menghidupkan semangat Baitul Hikmah di lingkungan SMP melalui program literasi berkelanjutan. Rancangan kegiatan yang paling mencerminkan perpaduan budaya membaca dan produktivitas karya adalah...",
+        o: [
+          "Mengadakan lomba menghias sampul buku catatan paling mahal antar-kelas",
+          "Mewajibkan siswa menyalin ulang seluruh isi kamus bahasa Indonesia ke buku tulis",
+          "Memutar film hiburan setiap jam istirahat agar siswa betah berada di ruang perpustakaan",
+          "Membentuk kelompok kajian buku dan menulis buletin bulanan berisi resensi buku, artikel sains, dan kisah inspiratif"
+        ],
+        k: 3,
+        pembahasan: "Semangat Baitul Hikmah terletak pada diskusi ilmu (halaqah kajian) dan publikasi karya tulis (resensi/artikel) yang bermanfaat bagi pembaca lain."
+      },
+
+      /* ================= 17–26: PILIHAN GANDA KOMPLEKS (PGK) ================= */
+      {
+        no: 17,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Cermati kandungan Q.S. al-Alaq/96:1–5! Pilihlah DUA atau LEBIH pesan pokok yang terkandung dalam ayat-ayat tersebut:",
+        o: [
+          "Perintah membaca (iqra') merupakan wahyu pertama yang menjadi fondasi peradaban ilmu dalam Islam",
+          "Kegiatan menuntut ilmu pengetahuan hanya diwajibkan bagi kaum laki-laki dewasa",
+          "Allah Swt. memuliakan peran pena (al-qalam) sebagai sarana mencatat dan mewariskan pengetahuan",
+          "Aktivitas membaca, meneliti, dan belajar harus dilandasi kesadaran akan kebesaran Allah Sang Pencipta",
+          "Manusia sejak lahir telah mengetahui seluruh ilmu sehingga tidak memerlukan proses belajar"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Q.S. al-Alaq/96:1–5 menekankan perintah membaca dengan menyebut nama Tuhan Pencipta, peran pena (al-qalam), serta keterbatasan ilmu manusia tanpa bimbingan Allah."
+      },
+      {
+        no: 18,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Baitul Hikmah di Kota Baghdad menjadi mercusuar ilmu pengetahuan dunia pada masa Daulah Abbasiyah. Pilihlah aktivitas intelektual yang berkembang pesat di lembaga tersebut:",
+        o: [
+          "Perpustakaan umum dan pusat riset yang terbuka bagi para pencari ilmu dari berbagai penjuru negeri",
+          "Penerjemahan naskah-naskah ilmu pengetahuan dari bahasa Yunani, Persia, dan India ke dalam bahasa Arab",
+          "Pelarangan diskusi lintas bidang ilmu agar setiap ilmuwan bekerja secara tertutup",
+          "Forum diskusi ilmiah (munazharah) lintas disiplin ilmu pengetahuan",
+          "Observatorium astronomi serta bengkel penyalinan dan penjilidan naskah buku"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Baitul Hikmah memadukan fungsi perpustakaan, biro penerjemahan, forum dialog ilmiah, laboratorium observasi, serta produksi buku."
+      },
+      {
+        no: 19,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Perhatikan pasangan tokoh ilmuwan muslim masa keemasan, bidang keahlian, dan karya monumentalnya berikut! Pilihlah pasangan yang TEPAT:",
+        o: [
+          "Al-Khawarizmi — Matematika & Algoritma — Kitab Al-Jabr wal Muqabalah",
+          "Ibnu Sina — Ilmu Kedokteran — Kitab Al-Qanun fi ath-Thibb",
+          "Jabir bin Hayyan — Ilmu Bedah Mata — Kitab Al-Manazir",
+          "Imam Al-Ghazali — Ilmu Akhlak & Tasawuf — Kitab Ihya Ulumuddin",
+          "Imam Al-Bukhari — Ilmu Kimia Terapan — Kitab Shahih al-Bukhari"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Al-Khawarizmi menulis Al-Jabr wal Muqabalah, Ibnu Sina menulis Al-Qanun fi ath-Thibb, dan Imam Al-Ghazali menulis Ihya Ulumuddin. (Al-Manazir karya Ibnu al-Haitsam; Shahih al-Bukhari kitab hadis)."
+      },
+      {
+        no: 20,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Kemajuan luar biasa peradaban Islam pada masa Daulah Abbasiyah tidak terjadi secara kebetulan. Manakah faktor-faktor utama yang mendorong terwujudnya masa keemasan tersebut?",
+        o: [
+          "Penghargaan dan dukungan finansial yang tinggi dari para khalifah terhadap para ilmuwan dan penulis buku",
+          "Penolakan total terhadap penggunaan kertas agar tradisi hafalan tetap bertahan",
+          "Semangat mengamalkan perintah iqra' dan dorongan Al-Qur'an untuk meneliti alam semesta",
+          "Keterbukaan intelektual dalam menyerap dan menyaring ilmu pengetahuan dari peradaban lain",
+          "Berkembangnya tradisi menulis karya ilmiah dan mendirikan perpustakaan di berbagai kota"
+        ],
+        k: [0, 2, 3, 4],
+        pembahasan: "Sinergi antara motivasi wahyu (iqra'), dukungan negara, industri kertas, keterbukaan ilmiah, dan budaya menulis melahirkan puncak kejayaan Abbasiyah."
+      },
+      {
+        no: 21,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Cermati pesan Q.S. al-Mujadilah/58:11! Pilihlah sikap pelajar muslim yang sesuai dengan kandungan ayat tersebut:",
+        o: [
+          "Memadukan ketekunan belajar sains dengan ketaatan beribadah dan akhlak mulia",
+          "Berlapang dada memberikan tempat duduk dan ruang belajar yang nyaman bagi teman di majelis ilmu",
+          "Merasa paling pintar sehingga meremehkan teman yang membutuhkan penjelasan tambahan",
+          "Menjadikan ilmu pengetahuan sebagai jalan untuk memberi manfaat luas bagi masyarakat",
+          "Mengabaikan disiplin belajar karena merasa keimanan saja sudah cukup untuk meraih prestasi"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Q.S. al-Mujadilah/58:11 mengajarkan adab kelapangan hati dalam majelis ilmu sekaligus kemuliaan derajat bagi pemilik iman dan ilmu."
+      },
+      {
+        no: 22,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Metodologi penelitian hadis yang dikembangkan oleh Imam Al-Bukhari dan ulama hadis lainnya sangat relevan dijadikan pedoman literasi digital masa kini. Prinsip mana saja yang dapat diteladani pelajar?",
+        o: [
+          "Memeriksa kredibilitas dan kejujuran sumber penyampai informasi (kritik sanad)",
+          "Menelaah kesesuaian isi informasi dengan fakta logis dan dalil yang sahih (kritik matan)",
+          "Bersedia menelusuri sumber asli informasi secara mendalam sebelum menarik kesimpulan",
+          "Langsung membagikan setiap informasi sensasional asal banyak disukai pengguna media sosial",
+          "Menahan diri dari menyebarkan kabar yang masih diragukan kebenarannya"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Prinsip verifikasi sumber (sanad), pengujian isi (matan), penelusuran fakta primer, dan kehati-hatian menyebarkan kabar merupakan benteng anti-hoaks."
+      },
+      {
+        no: 23,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Produktivitas karya literasi pelajar muslim di era digital dapat diwujudkan melalui berbagai bentuk kreatif. Pilihlah contoh karya produktif yang positif:",
+        o: [
+          "Menulis artikel refleksi atau resensi buku di majalah dinding maupun blog sekolah",
+          "Merancang infografis ringkasan materi pelajaran yang mudah dipahami teman sekelas",
+          "Menyalin tugas teman lalu mengganti namanya sebelum dikumpulkan kepada guru",
+          "Membuat catatan terstruktur dan peta konsep (mind map) dari bacaan buku referensi",
+          "Memproduksi konten video edukasi singkat berbasis rujukan ilmiah yang tepercaya"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Produktivitas literasi modern mencakup tulisan (artikel/resensi), visualisasi data (infografis/peta konsep), maupun media audio-visual edukatif yang orisinal."
+      },
+      {
+        no: 24,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Bandingkan karakter masyarakat pembelajar pada masa Keemasan Islam dengan karakter masyarakat yang pasif terhadap ilmu pengetahuan! Pilihlah ciri-ciri masyarakat pembelajar sejati:",
+        o: [
+          "Berpikir kritis, rasa ingin tahu tinggi, dan membuktikan gagasan dengan data serta eksperimen",
+          "Mudah percaya pada mitos dan menolak setiap temuan ilmiah baru tanpa alasan jelas",
+          "Menghargai perbedaan pendapat dalam diskusi ilmiah secara santun dan objektif",
+          "Rajin mendokumentasikan ilmu dalam bentuk buku dan catatan agar bermanfaat bagi generasi berikutnya",
+          "Menjadikan aktivitas membaca hanya sebagai paksaan menjelang ujian semester"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Masyarakat pembelajar dicirikan oleh nalar kritis berbasis bukti, etika diskusi yang dewasa, serta produktivitas dokumentasi karya tulis."
+      },
+      {
+        no: 25,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Tragedi hancurnya perpustakaan Baghdad pada tahun 1258 M memberikan pelajaran berharga bagi umat Islam masa kini. Langkah strategis mana saja yang merupakan bentuk pembelajaran dari sejarah tersebut?",
+        o: [
+          "Menjaga persatuan ukhuwah agar kekuatan peradaban tidak terkuras oleh konflik internal",
+          "Melestarikan dan menggandakan arsip ilmu pengetahuan dalam berbagai format cetak maupun digital",
+          "Menyimpan seluruh buku ilmu pengetahuan di tempat rahasia agar tidak dibaca masyarakat umum",
+          "Tidak terlena oleh romantisme kejayaan masa lalu, melainkan terus berinovasi menghasilkan karya baru",
+          "Menghentikan kerja sama riset internasional karena khawatir naskah dicuri pihak asing"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Sejarah mengajarkan pentingnya menjaga persatuan, mendigitalisasi/menggandakan khazanah ilmu agar tidak punah, dan terus berkarya di masa kini."
+      },
+      {
+        no: 26,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Remaja masjid dan pengurus perpustakaan sekolah bekerja sama mengadakan program 'Sabtu Literasi'. Kegiatan mana saja yang efektif menumbuhkan minat baca dan menulis siswa?",
+        o: [
+          "Mengadakan sesi bedah buku kisah inspiratif ilmuwan muslim setiap dua pekan sekali",
+          "Menyediakan papan karya untuk memajang puisi, esai singkat, dan komik edukasi buatan siswa",
+          "Menyelenggarakan lomba menulis resensi buku dengan penghargaan karya terbaik",
+          "Mengunci ruang perpustakaan pada jam istirahat agar buku-buku tidak cepat lusuh",
+          "Mengadakan pelatihan dasar penulisan ilmiah remaja dan cara mencari sumber rujukan valid"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Akses buku yang terbuka, ruang apresiasi karya siswa, bedah buku, serta pelatihan menulis merupakan ekosistem terbaik menumbuhkan budaya literasi."
+      },
+
+      /* ================= 27–33: BENAR / SALAH (BS) ================= */
+      {
+        no: 27,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Pada masa pemerintahan Khalifah Al-Ma'mun, Baitul Hikmah di Baghdad hanya berfungsi sebagai gudang penyimpanan naskah kuno tanpa ada kegiatan penerjemahan maupun penelitian ilmiah baru.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Baitul Hikmah merupakan pusat penerjemahan aktif, akademi riset lintas disiplin, observatorium astronomi, sekaligus tempat lahirnya karya-karya ilmiah baru."
+      },
+      {
+        no: 28,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Q.S. al-Alaq/96:1–5 memadukan perintah membaca (iqra') dengan penyebutan pena (al-qalam) sebagai simbol bahwa budaya membaca dan budaya menulis merupakan dua pilar utama peradaban ilmu.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Membaca dan menulis saling melengkapi dalam menyerap, mengolah, dan mewariskan ilmu pengetahuan."
+      },
+      {
+        no: 29,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Para ilmuwan muslim pada masa Keemasan Islam memisahkan secara tajam antara ilmu agama dan sains, sehingga seorang ahli fikih dilarang mempelajari astronomi maupun kedokteran.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Pada masa Keemasan Islam justru terjadi integrasi keilmuan; banyak ulama menguasai ilmu syariat sekaligus sains seperti kedokteran, matematika, dan astronomi."
+      },
+      {
+        no: 30,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Karya Al-Khawarizmi dalam bidang aljabar dan sistem angka desimal menjadi salah satu fondasi penting bagi perkembangan konsep algoritma dan komputasi modern.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Konsep aljabar dan algoritma yang dirintis Al-Khawarizmi mendasari matematika modern dan ilmu komputer."
+      },
+      {
+        no: 31,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Menurut Q.S. al-Mujadilah/58:11, Allah Swt. pasti mengangkat derajat setiap orang yang menguasai sains modern meskipun ia menanggalkan keimanan dan menggunakan ilmunya untuk menindas sesama.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Q.S. al-Mujadilah/58:11 menggandengkan iman dan ilmu ('alladzina amanu minkum walladzina utul-'ilma'); ilmu tanpa iman dan akhlak justru dapat menjerumuskan pada kesombongan."
+      },
+      {
+        no: 32,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Ketelitian Imam Al-Bukhari dalam memeriksa kejujuran setiap perawi hadis (sanad) dan kesahihan isi riwayat (matan) dapat diteladani sebagai prinsip verifikasi fakta di era informasi digital.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Prinsip kritik sumber dan isi dalam ilmu hadis merupakan metode verifikasi informasi yang sangat relevan untuk menangkal hoaks."
+      },
+      {
+        no: 33,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Salah satu faktor pendorong pesatnya produksi buku pada masa Daulah Abbasiyah adalah penghargaan tinggi para khalifah terhadap para penulis dan penerjemah serta berkembangnya industri pembuatan kertas.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Dukungan pemimpin negara dan ketersediaan bahan tulis (kertas) mempercepat penyebaran ilmu ke seluruh lapisan masyarakat."
+      },
+
+      /* ================= 34–40: SETUJU / TIDAK SETUJU (STS) ================= */
+      {
+        no: 34,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kebiasaan berikut:\n\n\"Rama merasa cukup membaca judul-judul berita singkat yang lewat di beranda media sosialnya setiap hari, dan menganggap membaca buku utuh maupun membuat catatan ringkasan sebagai kegiatan kuno yang membuang waktu.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pandangan Rama?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Membaca potongan judul singkat tanpa mendalami buku utuh membuat pemahaman menjadi dangkal dan rentan termakan informasi keliru."
+      },
+      {
+        no: 35,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati inisiatif berikut:\n\n\"Klub literasi SMP Harapan menerbitkan buletin digital bulanan berisi ulasan buku sains, kisah ilmuwan muslim masa keemasan, dan tips belajar efektif yang ditulis langsung oleh para siswa dengan mencantumkan sumber bacaan.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan inisiatif klub literasi tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Kegiatan tersebut menghidupkan semangat membaca, menulis karya orisinal, dan kejujuran ilmiah ala Baitul Hikmah."
+      },
+      {
+        no: 36,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pernyataan berikut:\n\n\"Seorang siswa berpendapat bahwa umat Islam masa kini cukup merasa bangga menceritakan kehebatan Ibnu Sina dan Al-Khawarizmi di masa lalu tanpa perlu bersusah payah melakukan riset atau menciptakan karya baru pada zaman sekarang.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pendapat siswa tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Sejarah kejayaan ilmuwan muslim bukan untuk dirayakan dengan kemalasan, melainkan menjadi pemicu semangat agar generasi muda kembali produktif berkarya dan berinovasi."
+      },
+      {
+        no: 37,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati perilaku berikut:\n\n\"Sebelum meneruskan pesan berantai mengenai resep obat herbal yang diklaim dapat menyembuhkan segala penyakit dalam sehari, Zahra mengecek terlebih dahulu kebenarannya melalui situs resmi kesehatan dan berkonsultasi dengan guru IPA.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan perilaku Zahra?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Sikap kritis memeriksa bukti ilmiah dan otoritas sumber sebelum menyebarkan informasi mencerminkan teladan metode ilmiah para ulama dan ilmuwan muslim."
+      },
+      {
+        no: 38,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pandangan berikut:\n\n\"Galih sengaja mengabaikan pelajaran IPA, Matematika, dan Bahasa Inggris dengan alasan bahwa seorang muslim hanya akan ditanya tentang amal ibadah di akhirat sehingga ilmu pengetahuan umum tidak memiliki nilai pahala.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pandangan Galih?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Dalam Islam, mempelajari ilmu sains, matematika, dan bahasa dengan niat ikhlas untuk kemaslahatan umat bernilai ibadah dan selaras dengan Q.S. al-Mujadilah/58:11."
+      },
+      {
+        no: 39,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kebiasaan berikut:\n\n\"Setiap selesai membaca satu bab buku pelajaran atau buku nonfiksi, Naila selalu membuat peta konsep (mind map) berwarna di buku catatannya lalu membagikannya kepada teman-teman kelompok belajar agar lebih mudah dipahami bersama.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan kebiasaan Naila?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Mengolah hasil bacaan menjadi peta konsep terstruktur dan membagikannya untuk membantu sesama mewujudkan prinsip 'iqra'' dan 'al-qalam' secara nyata."
+      },
+      {
+        no: 40,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati perilaku berikut:\n\n\"Demi terlihat intelektual di media sosial, Kevin membeli puluhan buku populer lalu memotretnya di kafe untuk diunggah setiap akhir pekan, meskipun ia tidak pernah membaca satu bab pun dari buku-buku tersebut.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan perilaku Kevin?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Literasi sejati berorientasi pada kedalaman ilmu, kejujuran diri, dan manfaat karya, bukan sekadar pencitraan di media sosial."
+      }
+    ]
+  },
 ];
