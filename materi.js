@@ -564,11 +564,561 @@ const BAB = [
   {
     id: "b2",
     judul: "Meyakini Kitab-Kitab Allah, Mencintai Al-Qur'an",
-    ringkas: "Iman kepada kitab-kitab Allah Swt. dan menjadikan Al-Qur'an sebagai pedoman hidup.",
-    isi: [["Materi Bab 2", "Konten dan 40 soal HOTS Bab 2 siap ditambahkan pada tahap berikutnya."]],
-    ayat: [["2:136", "al-Baqarah"]],
-    ulangan: { q: "Contoh soal Bab 2 (menunggu pembaruan 40 soal Bab 2).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 },
-    latihan: { q: "Contoh latihan Bab 2 (menunggu pembaruan 40 soal Bab 2).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 }
+    ringkas: "Memahami hakikat iman kepada kitab-kitab Allah Swt., fungsi Al-Qur'an sebagai penyempurna berdasarkan Q.S. al-Baqarah/2:136, Q.S. al-Ma'idah/5:48, dan Q.S. al-Isra/17:9, serta mewujudkan kecintaan pada Al-Qur'an.",
+    isi: [
+      [
+        "1. Makna Iman kepada Kitab-Kitab Allah Swt.",
+        [
+          "Iman kepada kitab-kitab Allah Swt. adalah meyakini sepenuh hati bahwa Allah telah menurunkan wahyu kepada para rasul-Nya sebagai pedoman hidup agar manusia meraih kebahagiaan dunia dan akhirat.",
+          "Seorang muslim wajib meyakini kebenaran asli seluruh kitab samawi yang diturunkan Allah, namun dalam pengamalan syariat sehari-hari wajib berpedoman penuh pada Al-Qur'an sebagai kitab terakhir."
+        ]
+      ],
+      [
+        "2. Empat Kitab Samawi dan Rasul Penerimanya",
+        [
+          "Kitab Taurat diturunkan kepada Nabi Musa a.s. untuk kaum Bani Israil sebagai petunjuk dan cahaya bagi umat pada masanya.",
+          "Kitab Zabur diturunkan kepada Nabi Dawud a.s. berisi kumpulan doa, zikir, pujian kepada Allah, dan nasihat hikmah.",
+          "Kitab Injil diturunkan kepada Nabi Isa a.s. untuk membenarkan ajaran tauhid sebelumnya serta mengabarkan akan datangnya nabi penutup zaman.",
+          "Kitab Al-Qur'an diturunkan kepada Nabi Muhammad saw. sebagai pedoman universal bagi seluruh umat manusia hingga hari kiamat."
+        ]
+      ],
+      [
+        "3. Perbedaan Kitab dan Suhuf",
+        [
+          "Kitab adalah wahyu Allah Swt. yang disampaikan kepada rasul dalam bentuk himpunan ajaran lengkap dan dibukukan secara utuh.",
+          "Suhuf adalah wahyu Allah Swt. yang tertulis dalam lembaran-lembaran terpisah dan tidak dibukukan menjadi satu kitab, seperti suhuf yang diterima Nabi Ibrahim a.s. (10 suhuf) dan Nabi Musa a.s. (10 suhuf)."
+        ]
+      ],
+      [
+        "4. Keistimewaan Al-Qur'an (Mushaddiq dan Muhaimin)",
+        [
+          "Berdasarkan Q.S. al-Ma'idah/5:48, Al-Qur'an berfungsi sebagai mushaddiq (membenarkan pokok ajaran tauhid kitab terdahulu) sekaligus muhaimin (batu ujian, penjaga, dan penyempurna syariat).",
+          "Berdasarkan Q.S. al-Isra/17:9, Al-Qur'an memberi petunjuk menuju jalan yang paling lurus (aqwam) dan membawa kabar gembira bagi orang beriman yang beramal saleh.",
+          "Keaslian teks Al-Qur'an dijamin langsung oleh Allah Swt. dan terjaga secara mutawatir melalui hafalan serta catatan tertulis sejak masa Rasulullah saw."
+        ]
+      ],
+      [
+        "5. Perwujudan Cinta Al-Qur'an dalam Kehidupan Pelajar",
+        [
+          "Membiasakan tilawah (membaca dengan tartil sesuai tajwid), tadabbur (memahami makna dan terjemahan), serta mengamalkan akhlak Qur'ani di sekolah maupun keluarga.",
+          "Menjaga adab terhadap Al-Qur'an, baik dalam bentuk mushaf cetak maupun aplikasi digital, serta cermat memverifikasi kutipan ayat sebelum membagikannya di media sosial."
+        ]
+      ]
+    ],
+    ayat: [
+      ["2:136", "al-Baqarah"],
+      ["5:48", "al-Ma'idah"],
+      ["17:9", "al-Isra"]
+    ],
+    soal: [
+      /* ================= 1–16: PILIHAN GANDA (PG) ================= */
+      {
+        no: 1,
+        tipe: "pg",
+        level: "Middle",
+        q: "Dalam Q.S. al-Baqarah/2:136, umat Islam diperintahkan menyatakan keimanan kepada wahyu yang diturunkan kepada Nabi Muhammad saw. serta wahyu yang diturunkan kepada Nabi Ibrahim, Ismail, Ishaq, Ya'qub, Musa, dan Isa tanpa membeda-bedakan seorang pun di antara mereka. Implikasi sikap yang paling tepat dari ayat tersebut adalah...",
+        o: [
+          "Menjalankan seluruh tata cara ibadah yang terdapat dalam kitab-kitab sebelum Al-Qur'an",
+          "Menghormati kedudukan seluruh nabi dan mengakui bahwa semua kitab samawi berasal dari sumber tauhid yang sama",
+          "Menganggap bahwa setiap kitab suci memiliki syariat hukum yang tetap berlaku bersamaan hingga akhir zaman",
+          "Mempelajari bahasa kuno seluruh kitab terdahulu sebagai syarat sah keimanan seorang muslim"
+        ],
+        k: 1,
+        pembahasan: "Q.S. al-Baqarah/2:136 menanamkan prinsip kesatuan risalah tauhid: mengakui seluruh nabi dan kitab asli dari Allah tanpa sikap fanatik yang merendahkan para nabi terdahulu."
+      },
+      {
+        no: 2,
+        tipe: "pg",
+        level: "Hard",
+        q: "Q.S. al-Ma'idah/5:48 menjelaskan kedudukan Al-Qur'an terhadap kitab-kitab sebelumnya dengan dua istilah kunci, yakni 'mushaddiq' dan 'muhaimin'. Mengapa peran 'muhaimin' menjadi sangat krusial bagi pedoman hidup umat manusia?",
+        o: [
+          "Karena Al-Qur'an menghapus seluruh kisah sejarah para nabi yang pernah diceritakan dalam kitab terdahulu",
+          "Karena Al-Qur'an hanya ditujukan bagi masyarakat Arab sehingga memerlukan penyesuaian dengan budaya lokal",
+          "Karena Al-Qur'an menjadi tolok ukur kebenaran, penjaga kemurnian ajaran, serta penyempurna hukum bagi kitab-kitab sebelumnya",
+          "Karena Al-Qur'an membatasi umat manusia agar tidak perlu menggali ilmu pengetahuan dari alam semesta"
+        ],
+        k: 2,
+        pembahasan: "Istilah 'muhaimin' berarti batu ujian, pengawas, dan penyempurna; apa pun yang selaras dengan Al-Qur'an diakui kebenarannya, sedangkan penyimpangan diluruskan."
+      },
+      {
+        no: 3,
+        tipe: "pg",
+        level: "Middle",
+        q: "Cermati pesan pokok Q.S. al-Isra/17:9 yang menegaskan bahwa Al-Qur'an memberi petunjuk ke jalan yang paling lurus (aqwam) dan memberi kabar gembira bagi orang beriman yang mengerjakan amal saleh. Makna strategis pesan tersebut bagi pelajar muslim adalah...",
+        o: [
+          "Keimanan kepada Al-Qur'an harus dibuktikan melalui prestasi kebaikan dan perilaku jujur yang nyata dalam keseharian",
+          "Membaca Al-Qur'an sudah cukup mendatangkan pahala besar meskipun pembacanya mengabaikan tanggung jawab belajar",
+          "Petunjuk Al-Qur'an hanya berlaku untuk menyelesaikan persoalan ibadah ritual di dalam masjid",
+          "Kabar gembira dari Al-Qur'an hanya diperuntukkan bagi kalangan ulama yang hafal seluruh isi mushaf"
+        ],
+        k: 0,
+        pembahasan: "Q.S. al-Isra/17:9 menggandengkan iman dengan amal saleh ('ya'malunash-shalihat') sebagai syarat meraih kabar gembira dan jalan hidup yang lurus."
+      },
+      {
+        no: 4,
+        tipe: "pg",
+        level: "Middle",
+        q: "Seorang siswa menemukan catatan sejarah wahyu bahwa Nabi Ibrahim a.s. dan Nabi Musa a.s. pernah menerima wahyu Allah dalam bentuk lembaran-lembaran terpisah yang tidak dibukukan, sementara Nabi Musa a.s. juga menerima wahyu yang dihimpun secara utuh. Perbedaan kedua bentuk wahyu tersebut adalah...",
+        o: [
+          "Suhuf diturunkan melalui mimpi, sedangkan kitab diturunkan secara langsung tanpa perantara malaikat",
+          "Suhuf berisi hukum pidana yang rumit, sedangkan kitab hanya berisi nasihat akhlak singkat",
+          "Suhuf berupa lembaran wahyu terpisah yang tidak dibukukan, sedangkan kitab merupakan kumpulan wahyu yang dibukukan secara utuh",
+          "Suhuf wajib diajarkan kepada seluruh umat manusia, sedangkan kitab hanya dibaca oleh nabi penerimanya"
+        ],
+        k: 2,
+        pembahasan: "Perbedaan mendasar antara kitab dan suhuf terletak pada kelengkapan isi dan pembukuannya: kitab dibukukan utuh, sedangkan suhuf berupa lembaran terpisah."
+      },
+      {
+        no: 5,
+        tipe: "pg",
+        level: "Hard",
+        q: "Kitab Taurat diturunkan kepada Nabi Musa a.s. sebagai pedoman bagi kaum Bani Israil yang saat itu baru terbebas dari penindasan. Jika dianalisis dari fungsi sosialnya, kehadiran kitab suci pada suatu kaum bertujuan untuk...",
+        o: [
+          "Membentuk kelompok eksklusif yang merasa lebih mulia daripada bangsa-bangsa lain di dunia",
+          "Menegakkan tatanan hukum yang adil, membebaskan manusia dari perbudakan moral, dan menuntun pada ketauhidan",
+          "Menggantikan seluruh peran akal sehat manusia dalam merancang teknologi pertanian dan perdagangan",
+          "Menghapuskan kewajiban bekerja keras karena seluruh kebutuhan hidup akan turun dari langit"
+        ],
+        k: 1,
+        pembahasan: "Setiap kitab samawi diturunkan membawa cahaya ('hudan wa nur') untuk menegakkan keadilan, membebaskan manusia dari kezaliman, dan memurnikan tauhid."
+      },
+      {
+        no: 6,
+        tipe: "pg",
+        level: "Middle",
+        q: "Di antara empat kitab samawi yang wajib diimani umat Islam, terdapat kitab yang diturunkan kepada Nabi Dawud a.s. dengan karakteristik isi yang menonjolkan zikir, doa, pujian keagungan Allah, serta nasihat kebijaksanaan tanpa memuat syariat hukum baru. Kitab yang dimaksud adalah...",
+        o: [
+          "Taurat",
+          "Injil",
+          "Suhuf",
+          "Zabur"
+        ],
+        k: 3,
+        pembahasan: "Kitab Zabur diturunkan kepada Nabi Dawud a.s. berisi nyanyian pujian kepada Allah, doa, zikir, dan hikmah, sedangkan hukum syariatnya masih mengikuti Kitab Taurat."
+      },
+      {
+        no: 7,
+        tipe: "pg",
+        level: "Hard",
+        q: "Kitab Injil yang diturunkan kepada Nabi Isa a.s. memiliki keterkaitan erat dengan risalah Nabi Musa a.s. dan Nabi Muhammad saw. Pernyataan analitis yang paling tepat menggambarkan posisi Kitab Injil dalam mata rantai wahyu adalah...",
+        o: [
+          "Membenarkan ajaran tauhid dalam Taurat, meluruskan penyimpangan materialisme, serta mengabarkan kedatangan rasul penutup",
+          "Membatalkan seluruh pokok keimanan kepada hari akhir yang sebelumnya diajarkan oleh Nabi Musa a.s.",
+          "Menjadi kitab terakhir yang syariatnya tetap wajib dijalankan oleh umat Islam setelah wafatnya Rasulullah saw.",
+          "Ditujukan khusus bagi bangsa Romawi agar menguasai seluruh wilayah Timur Tengah"
+        ],
+        k: 0,
+        pembahasan: "Kitab Injil membenarkan ajaran tauhid Taurat, menyerukan penyucian jiwa, dan memberi kabar gembira tentang kedatangan Nabi Muhammad saw."
+      },
+      {
+        no: 8,
+        tipe: "pg",
+        level: "Hard",
+        q: "Salah satu bukti kemukjizatan Al-Qur'an dibandingkan kitab-kitab terdahulu adalah keterjagaan keaslian teksnya sepanjang lebih dari empat belas abad. Faktor utama yang menjaga kemurnian Al-Qur'an secara historis adalah...",
+        o: [
+          "Mushaf asli Al-Qur'an disimpan di ruang tertutup yang tidak boleh diakses oleh masyarakat umum",
+          "Bahasa Arab tidak pernah digunakan lagi dalam percakapan sehari-hari sehingga kosakatanya membeku",
+          "Jaminan penjagaan dari Allah Swt. yang terwujud melalui tradisi hafalan mutawatir jutaan penghafal dan kodifikasi tertulis yang ketat",
+          "Adanya larangan menerjemahkan makna Al-Qur'an ke dalam bahasa asing di seluruh dunia"
+        ],
+        k: 2,
+        pembahasan: "Keaslian Al-Qur'an terjaga secara mutawatir melalui transmisi lisan (hafalan jutaan hafiz lintas generasi) dan tulisan yang diverifikasi ketat sejak era Nabi."
+      },
+      {
+        no: 9,
+        tipe: "pg",
+        level: "Middle",
+        q: "Rina berdiskusi dengan temannya mengenai bagaimana sikap seorang muslim terhadap kitab-kitab suci yang turun sebelum Al-Qur'an. Kesimpulan yang paling sesuai dengan akidah Islam adalah...",
+        o: [
+          "Menolak keberadaan kitab-kitab terdahulu karena hanya Al-Qur'an yang diturunkan oleh Allah Swt.",
+          "Meyakini bahwa Allah benar-benar pernah menurunkannya dalam keadaan asli, namun hukum yang diamalkan saat ini adalah Al-Qur'an",
+          "Menggabungkan ritual ibadah dari semua kitab suci agar memperoleh pahala berlipat ganda",
+          "Menganggap kitab-kitab terdahulu sebagai karya sastra kuno buatan para filsuf zaman dahulu"
+        ],
+        k: 1,
+        pembahasan: "Iman kepada kitab terdahulu bersifat ijmali (meyakini bahwa kitab aslinya benar wahyu Allah), sedangkan pengamalan syariat merujuk pada Al-Qur'an."
+      },
+      {
+        no: 10,
+        tipe: "pg",
+        level: "Hard",
+        q: "Beredar sebuah poster di media sosial yang mencantumkan potongan terjemahan ayat Al-Qur'an secara terpisah dari konteks ayat sebelum dan sesudahnya untuk membenarkan tindakan perundungan. Sebagai pelajar yang mencintai Al-Qur'an, langkah kritis yang harus dilakukan adalah...",
+        o: [
+          "Langsung membagikan ulang poster tersebut karena mencantumkan nomor surah dan ayat",
+          "Menghindari membaca terjemahan Al-Qur'an sama sekali agar tidak salah memahami maknanya",
+          "Memeriksa mushaf lengkap untuk melihat konteks utuh ayat serta merujuk penjelasan guru atau tafsir tepercaya sebelum menyimpulkan",
+          "Membuat poster tandingan dengan memotong ayat lain guna menyerang pembuat poster pertama"
+        ],
+        k: 2,
+        pembahasan: "Mencintai Al-Qur'an menuntut ketelitian ilmiah: tidak memotong ayat dari konteksnya dan merujuk sumber tafsir atau bimbingan guru."
+      },
+      {
+        no: 11,
+        tipe: "pg",
+        level: "Middle",
+        q: "Al-Qur'an memiliki nama lain 'Al-Furqan' yang berarti pembeda antara yang hak (benar) dan yang batil (salah). Ketika seorang siswa diajak temannya menyontek saat ujian dengan alasan solidaritas pertemanan, fungsi Al-Furqan tercermin pada sikap...",
+        o: [
+          "Menolak ajakan menyontek dengan santun karena kejujuran adalah kebenaran hakiki yang diperintahkan Al-Qur'an",
+          "Membantu memberikan contekan secara diam-diam agar tidak menyakiti perasaan sahabat dekat",
+          "Ikut menyontek sekali saja sambil beristigfar di dalam hati setelah ujian selesai",
+          "Membiarkan teman menyontek tanpa menegur agar suasana kelas tetap terlihat rukun"
+        ],
+        k: 0,
+        pembahasan: "Al-Furqan membimbing akal dan hati nurani untuk tegas membedakan perbuatan benar dan salah meski berada di bawah tekanan teman sebaya."
+      },
+      {
+        no: 12,
+        tipe: "pg",
+        level: "Hard",
+        q: "Q.S. al-Ma'idah/5:48 menyebutkan bahwa sekiranya Allah menghendaki, niscaya manusia dijadikan satu umat saja, tetapi Allah hendak menguji manusia terhadap karunia yang diberikan-Nya, maka berlomba-lombalah berbuat kebajikan. Hubungan pesan ayat ini dengan kehidupan masyarakat majemuk di Indonesia adalah...",
+        o: [
+          "Perbedaan keyakinan harus diselesaikan dengan memaksakan satu pendapat kepada kelompok minoritas",
+          "Keragaman masyarakat merupakan hambatan utama bagi umat Islam dalam mengamalkan isi Al-Qur'an",
+          "Umat beragama sebaiknya tidak saling berinteraksi dalam kegiatan sosial kemasyarakatan",
+          "Keragaman adalah ketetapan Allah yang menjadi ruang pembuktian kontribusi kebaikan (fastabiqul khairat) secara damai"
+        ],
+        k: 3,
+        pembahasan: "Q.S. al-Ma'idah/5:48 mengajarkan bahwa kemajemukan adalah ujian kebijaksanaan agar manusia berlomba menghadirkan kebaikan nyata bagi sesama."
+      },
+      {
+        no: 13,
+        tipe: "pg",
+        level: "Middle",
+        q: "Selain sebagai petunjuk hukum, Al-Qur'an juga berfungsi sebagai 'Asy-Syifa' (penawar atau obat bagi penyakit hati seperti iri, dengki, dan kecemasan berlebihan). Cara terbaik memanfaatkan fungsi ini saat menghadapi tekanan belajar adalah...",
+        o: [
+          "Menaruh mushaf Al-Qur'an di bawah bantal tidur tanpa pernah membuka dan membacanya",
+          "Membaca Al-Qur'an dengan tartil, merenungi makna ayat-ayat tentang ketenangan hati, lalu berikhtiar dengan teratur",
+          "Menunda seluruh tugas sekolah hingga rasa cemas hilang dengan sendirinya",
+          "Mendengarkan musik keras sepanjang malam agar melupakan beban ujian"
+        ],
+        k: 1,
+        pembahasan: "Al-Qur'an menjadi penawar kegelisahan batin apabila dibaca dengan khusyuk, direnungi maknanya, dan diiringi ikhtiar yang positif."
+      },
+      {
+        no: 14,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam sebuah diskusi, Fajar bertanya mengapa syariat dalam Kitab Taurat dan Injil memiliki beberapa perbedaan teknis dengan syariat dalam Al-Qur'an padahal ketiganya diturunkan oleh Allah Swt. Penjelasan yang paling tepat adalah...",
+        o: [
+          "Syariat dalam kitab terdahulu disesuaikan dengan kondisi sosial kaum tertentu pada zamannya, sedangkan Al-Qur'an hadir menyempurnakan syariat untuk seluruh zaman",
+          "Para nabi terdahulu mengubah sendiri aturan syariat agar lebih mudah diterima oleh penguasa setempat",
+          "Perbedaan syariat menunjukkan bahwa setiap kitab memiliki tujuan ketuhanan yang saling bertentangan",
+          "Al-Qur'an hanya mengambil sebagian kecil aturan dari kitab terdahulu tanpa membawa pembaruan hukum"
+        ],
+        k: 0,
+        pembahasan: "Pokok akidah (tauhid) seluruh kitab samawi adalah sama, sedangkan rincian syariat mengalami penyempurnaan bertahap hingga paripurna dalam Al-Qur'an."
+      },
+      {
+        no: 15,
+        tipe: "pg",
+        level: "Middle",
+        q: "Penggunaan aplikasi Al-Qur'an digital di ponsel pintar semakin memudahkan pelajar membaca Al-Qur'an di mana saja. Sikap bijak yang mencerminkan adab pemuliaan Al-Qur'an saat menggunakan aplikasi tersebut adalah...",
+        o: [
+          "Membuka aplikasi Al-Qur'an sambil bermain gim daring secara bersamaan dalam layar terpisah",
+          "Membawa ponsel yang sedang menampilkan ayat Al-Qur'an terbuka ke dalam kamar mandi",
+          "Menjaga sikap hormat, fokus menyimak bacaan, serta tidak meletakkan ponsel sembarangan saat layar menampilkan ayat suci",
+          "Menghapus aplikasi Al-Qur'an agar memori ponsel sepenuhnya dipakai untuk media sosial"
+        ],
+        k: 2,
+        pembahasan: "Meskipun berbentuk digital, ayat-ayat Al-Qur'an tetap wajib dimuliakan dengan sikap khidmat dan menjaga tempat yang pantas saat membacanya."
+      },
+      {
+        no: 16,
+        tipe: "pg",
+        level: "Hard",
+        q: "Pengurus Rohis SMP Cendekia merancang program 'Satu Pekan Satu Tadabbur' untuk meningkatkan kecintaan siswa terhadap Al-Qur'an. Indikator keberhasilan utama yang menunjukkan program tersebut berdampak pada karakter siswa adalah...",
+        o: [
+          "Seluruh siswa membeli sampul mushaf dengan warna yang seragam",
+          "Lomba tilawah dilaksanakan dengan pengeras suara paling nyaring di lingkungan sekolah",
+          "Daftar hadir kegiatan terisi penuh meskipun siswa tidak memahami isi ayat yang dibaca",
+          "Meningkatnya kedisiplinan, kejujuran, dan kepedulian sosial siswa yang selaras dengan nilai ayat yang dikaji"
+        ],
+        k: 3,
+        pembahasan: "Tujuan akhir tadabbur Al-Qur'an adalah transformasi akhlak nyata (amanah, jujur, dan peduli) dalam kehidupan sehari-hari siswa."
+      },
+
+      /* ================= 17–26: PILIHAN GANDA KOMPLEKS (PGK) ================= */
+      {
+        no: 17,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Cermati kandungan Q.S. al-Baqarah/2:136! Pilihlah DUA atau LEBIH pernyataan yang sesuai dengan pesan ayat tersebut:",
+        o: [
+          "Umat Islam mengimani wahyu yang diturunkan kepada Nabi Muhammad saw. maupun kepada para nabi terdahulu",
+          "Umat Islam diperintahkan membedakan derajat para nabi berdasarkan wilayah asal dakwahnya",
+          "Seluruh nabi dan rasul membawa misi pokok tauhid yakni berserah diri kepada Allah Swt.",
+          "Keimanan seorang muslim mencakup pengakuan terhadap kebenaran risalah Nabi Ibrahim, Musa, dan Isa a.s.",
+          "Setiap umat bebas memilih nabi mana saja yang ingin diakui dan menolak nabi lainnya"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Q.S. al-Baqarah/2:136 menegaskan keimanan menyeluruh kepada wahyu yang diturunkan kepada Nabi Muhammad saw. dan para nabi sebelumnya tanpa membeda-bedakan mereka."
+      },
+      {
+        no: 18,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Berdasarkan Q.S. al-Ma'idah/5:48, Al-Qur'an memiliki kedudukan istimewa di antara kitab-kitab suci yang diturunkan Allah Swt. Pilihlah pernyataan yang TEPAT mengenai kedudukan Al-Qur'an menurut ayat tersebut:",
+        o: [
+          "Membenarkan (mushaddiq) ajaran tauhid yang terdapat dalam kitab-kitab sebelumnya",
+          "Menjadi batu ujian dan penjaga kemurnian (muhaimin) terhadap kitab-kitab terdahulu",
+          "Membatalkan kewajiban berbuat adil kepada sesama manusia yang berbeda suku",
+          "Menjadi dasar hukum utama dalam memutuskan perkara bagi umat Nabi Muhammad saw.",
+          "Menghapuskan anjuran berlomba-lomba dalam kebajikan di tengah masyarakat majemuk"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Q.S. al-Ma'idah/5:48 menegaskan Al-Qur'an sebagai mushaddiq, muhaimin, serta pedoman hukum yang adil."
+      },
+      {
+        no: 19,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Perhatikan perbandingan antara Kitab dan Suhuf berikut! Pilihlah pernyataan yang BENAR dalam membedakan keduanya:",
+        o: [
+          "Kitab memiliki kandungan ajaran dan hukum yang lebih lengkap dibandingkan suhuf",
+          "Suhuf diturunkan kepada para malaikat, sedangkan kitab diturunkan kepada para nabi",
+          "Kitab dibukukan secara utuh, sedangkan suhuf berupa lembaran-lembaran wahyu terpisah",
+          "Nabi Ibrahim a.s. menerima empat kitab besar sekaligus selama masa kenabiannya",
+          "Nabi Musa a.s. termasuk rasul yang menerima suhuf sekaligus menerima Kitab Taurat"
+        ],
+        k: [0, 2, 4],
+        pembahasan: "Kitab dibukukan utuh dengan ajaran lengkap, sedangkan suhuf berupa lembaran terpisah; Nabi Musa a.s. menerima 10 suhuf dan juga Kitab Taurat."
+      },
+      {
+        no: 20,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Pilihlah pasangan nama kitab samawi, nabi penerimanya, serta keterangan pokoknya yang TEPAT:",
+        o: [
+          "Kitab Taurat — Nabi Musa a.s. — Diturunkan sebagai petunjuk bagi Bani Israil",
+          "Kitab Zabur — Nabi Dawud a.s. — Berisi zikir, doa, pujian kepada Allah, dan hikmah",
+          "Kitab Injil — Nabi Ibrahim a.s. — Diturunkan di kota Makkah sebelum hijrah",
+          "Kitab Al-Qur'an — Nabi Muhammad saw. — Berlaku universal bagi seluruh umat manusia hingga akhir zaman",
+          "Kitab Taurat — Nabi Isa a.s. — Berisi syariat terakhir yang menyempurnakan Al-Qur'an"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Taurat diturunkan kepada Nabi Musa a.s., Zabur kepada Nabi Dawud a.s., Injil kepada Nabi Isa a.s., dan Al-Qur'an kepada Nabi Muhammad saw."
+      },
+      {
+        no: 21,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Al-Qur'an memiliki berbagai keistimewaan yang menjadikannya kitab suci terakhir dan penyempurna. Manakah di antara pernyataan berikut yang merupakan keistimewaan Al-Qur'an?",
+        o: [
+          "Keaslian lafaz dan susunan ayatnya dijaga langsung oleh Allah Swt. hingga hari kiamat",
+          "Isinya mencakup pokok-pokok akidah, ibadah, akhlak, muamalah, dan isyarat ilmu pengetahuan",
+          "Keindahan susunan bahasanya (balaghah) tidak mampu ditandingi oleh karya sastra mana pun",
+          "Hanya dapat dipahami oleh penduduk Jazirah Arab yang hidup pada abad ketujuh Masehi",
+          "Membacanya dengan tartil sudah bernilai ibadah di sisi Allah Swt."
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Keistimewaan Al-Qur'an meliputi kemurnian teks yang terjaga, kelengkapan pedoman hidup universal, kemukjizatan bahasa, dan nilai ibadah saat membacanya."
+      },
+      {
+        no: 22,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Kecintaan pelajar muslim terhadap Al-Qur'an perlu diwujudkan dalam kebiasaan konkret. Pilihlah perilaku yang mencerminkan cinta Al-Qur'an di lingkungan sekolah:",
+        o: [
+          "Mengikuti kegiatan tadarus bersama sebelum jam pelajaran pertama dimulai dengan khusyuk",
+          "Membawa mushaf Al-Qur'an hanya saat ada penilaian praktik membaca di kelas",
+          "Menerapkan kejujuran dalam mengerjakan tugas sebagai wujud pengamalan nilai Al-Qur'an",
+          "Membantu teman yang masih terbata-bata membaca huruf hijaiyah dengan sabar tanpa mengejek",
+          "Menggunakan ayat Al-Qur'an sebagai bahan candaan dalam percakapan grup kelas"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Cinta Al-Qur'an diwujudkan lewat konsistensi membaca, kejujuran berakhlak, dan semangat saling membantu belajar membaca Al-Qur'an."
+      },
+      {
+        no: 23,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Q.S. al-Isra/17:9 menegaskan bahwa Al-Qur'an memberi petunjuk ke jalan yang paling lurus (aqwam). Jika diterapkan dalam menyelesaikan perselisihan antaranggota organisasi siswa, langkah mana saja yang selaras dengan petunjuk Al-Qur'an?",
+        o: [
+          "Menyebarkan kekurangan pihak yang berbeda pendapat agar mendapat dukungan mayoritas",
+          "Mengedepankan tabayyun (klarifikasi fakta) sebelum mengambil kesimpulan atau keputusan",
+          "Mengutamakan musyawarah dengan bahasa yang santun serta menjunjung keadilan",
+          "Memaafkan kesalahan setelah tercapai kesepakatan bersama demi menjaga ukhuwah",
+          "Memutus hubungan pertemanan dengan anggota yang mengusulkan pendapat berbeda"
+        ],
+        k: [1, 2, 3],
+        pembahasan: "Petunjuk jalan yang paling lurus (aqwam) dalam menyelesaikan konflik sosial menekankan tabayyun, musyawarah yang adil, dan kelapangan hati."
+      },
+      {
+        no: 24,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Perhatikan adab berinteraksi dengan Al-Qur'an berikut! Manakah praktik yang BENAR sesuai etika pemuliaan Al-Qur'an?",
+        o: [
+          "Berwudu terlebih dahulu sebelum menyentuh mushaf Al-Qur'an secara langsung",
+          "Membaca ta'awudz dan basmalah sebelum memulai tilawah Al-Qur'an",
+          "Meletakkan mushaf Al-Qur'an di lantai di bawah tumpukan buku pelajaran lainnya",
+          "Menyimak dengan tenang ketika orang lain sedang melantunkan ayat suci Al-Qur'an",
+          "Membaca Al-Qur'an dengan tartil (perlahan dan memperhatikan hukum tajwid)"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Adab terhadap Al-Qur'an meliputi bersuci saat menyentuh mushaf, mengawali dengan ta'awudz/basmalah, membaca tartil, dan menyimak dengan khidmat."
+      },
+      {
+        no: 25,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Beriman kepada kitab-kitab Allah Swt. memberikan hikmah mendalam bagi pembentukan karakter generasi muda. Pilihlah pernyataan yang menunjukkan hikmah tersebut:",
+        o: [
+          "Memiliki kompas moral yang jelas sehingga tidak mudah terombang-ambing oleh arus pergaulan negatif",
+          "Merasa diri paling suci sehingga enggan menerima nasihat kebaikan dari orang lain",
+          "Tumbuhnya rasa syukur atas kasih sayang Allah yang tidak membiarkan manusia hidup tanpa petunjuk",
+          "Termotivasi mengembangkan ilmu pengetahuan dengan tetap berlandaskan nilai etika ketuhanan",
+          "Mengabaikan peraturan sekolah karena merasa cukup berpedoman pada pendapat pribadi"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Iman kepada kitab Allah melahirkan keteguhan moral, rasa syukur atas hidayah, serta semangat memadukan ilmu pengetahuan dan etika."
+      },
+      {
+        no: 26,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Dalam sebuah forum diskusi remaja, muncul pandangan keliru bahwa orang yang berpegang teguh pada kitab suci akan bersikap kaku dan intoleran. Argumentasi mana saja yang tepat untuk meluruskan pandangan tersebut berdasarkan ajaran Al-Qur'an?",
+        o: [
+          "Al-Qur'an mengajarkan umat Islam untuk memaksa orang lain memeluk agama Islam",
+          "Q.S. al-Baqarah/2:136 mengajarkan penghormatan terhadap seluruh nabi dan risalah terdahulu",
+          "Q.S. al-Ma'idah/5:48 mendorong umat Islam berlomba-lomba dalam kebajikan (fastabiqul khairat) di tengah keragaman",
+          "Memegang teguh Al-Qur'an berarti menutup diri dari kerja sama kemanusiaan lintas latar belakang",
+          "Al-Qur'an menempatkan keadilan dan kasih sayang sebagai prinsip utama interaksi sosial"
+        ],
+        k: [1, 2, 4],
+        pembahasan: "Ajaran Al-Qur'an justru menumbuhkan sikap adil, menghormati risalah terdahulu, dan berkompetisi secara sehat dalam kebaikan."
+      },
+
+      /* ================= 27–33: BENAR / SALAH (BS) ================= */
+      {
+        no: 27,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Mengimani kitab-kitab Allah sebelum Al-Qur'an (Taurat, Zabur, dan Injil) berarti seorang muslim wajib mengamalkan seluruh rincian hukum ibadah yang tercantum di dalam kitab-kitab tersebut pada masa sekarang.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Umat Islam wajib meyakini kebenaran asli kitab-kitab terdahulu, tetapi dalam hal syariat dan ibadah wajib mengikuti Al-Qur'an sebagai kitab penyempurna."
+      },
+      {
+        no: 28,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Suhuf merupakan wahyu Allah Swt. yang disampaikan kepada nabi tertentu dalam bentuk lembaran-lembaran terpisah dan tidak dibukukan menjadi satu kitab utuh.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Suhuf adalah wahyu tertulis pada lembaran terpisah (seperti suhuf Nabi Ibrahim a.s. dan Nabi Musa a.s.) yang tidak dihimpun menjadi kitab lengkap."
+      },
+      {
+        no: 29,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Dalam Q.S. al-Ma'idah/5:48, fungsi Al-Qur'an sebagai 'muhaimin' berarti Al-Qur'an menjadi batu ujian dan pengawas yang memelihara kemurnian ajaran dari kitab-kitab sebelumnya.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. 'Muhaimin' bermakna penjaga, saksi, dan tolok ukur kebenaran atas wahyu-wahyu yang diturunkan sebelumnya."
+      },
+      {
+        no: 30,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Nabi Ibrahim a.s. merupakan rasul yang menerima Kitab Zabur, sedangkan Nabi Dawud a.s. menerima wahyu dalam bentuk sepuluh suhuf.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Nabi Ibrahim a.s. menerima 10 suhuf (bukan kitab), sedangkan Nabi Dawud a.s. menerima Kitab Zabur."
+      },
+      {
+        no: 31,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Mencintai Al-Qur'an secara utuh menuntut keterpaduan antara kemampuan membaca dengan tartil, usaha memahami maknanya (tadabbur), dan komitmen mengamalkannya dalam akhlak sehari-hari.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Interaksi ideal seorang muslim dengan Al-Qur'an meliputi tilawah (membaca), tadabbur (memahami), dan tathbiq (mengamalkan)."
+      },
+      {
+        no: 32,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Q.S. al-Baqarah/2:136 mengajarkan umat Islam untuk hanya mengakui kenabian Nabi Muhammad saw. serta menolak risalah Nabi Musa a.s. dan Nabi Isa a.s.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Justru Q.S. al-Baqarah/2:136 memerintahkan umat Islam mengimani seluruh wahyu yang diturunkan kepada para nabi tanpa membeda-bedakan seorang pun di antara mereka."
+      },
+      {
+        no: 33,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Keotentikan teks Al-Qur'an tetap terjaga sejak diturunkan hingga saat ini karena diriwayatkan secara mutawatir melalui hafalan jutaan penghafal serta dokumentasi tertulis yang diverifikasi lintas generasi.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Transmisi mutawatir secara lisan (hafalan) dan tulisan merupakan mekanisme historis yang menjaga kemurnian Al-Qur'an sesuai janji Allah Swt."
+      },
+
+      /* ================= 34–40: SETUJU / TIDAK SETUJU (STS) ================= */
+      {
+        no: 34,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kasus berikut:\n\n\"Sebuah keluarga membeli mushaf Al-Qur'an berukuran besar berbingkai emas hanya untuk dipajang di lemari ruang tamu agar terlihat religius, tetapi tidak ada satu pun anggota keluarga yang pernah membukanya.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan sikap keluarga tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Al-Qur'an diturunkan untuk dibaca, dipahami, dan diamalkan sebagai petunjuk hidup (Q.S. al-Isra/17:9), bukan sekadar dijadikan hiasan pajangan."
+      },
+      {
+        no: 35,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kebiasaan berikut:\n\n\"Sebelum memulai rapat penyusunan program kerja OSIS, ketua rapat mengajak seluruh pengurus membaca dan merenungi satu ayat Al-Qur'an beserta terjemahannya tentang amanah dan musyawarah selama tiga menit.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan kebiasaan tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Membiasakan tadabbur singkat sebelum berorganisasi menanamkan kesadaran moral dan tanggung jawab amanah kepada Allah Swt."
+      },
+      {
+        no: 36,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pernyataan berikut:\n\n\"Bimo berpendapat bahwa karena Al-Qur'an adalah kitab suci paling sempurna, ia boleh merendahkan keyakinan teman sekelasnya yang berbeda agama saat berdiskusi di luar jam pelajaran.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pendapat Bimo?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Keyakinan terhadap kesempurnaan Al-Qur'an justru mengajarkan akhlak mulia, penghormatan terhadap sesama manusia, dan berlomba dalam kebaikan (Q.S. al-Ma'idah/5:48)."
+      },
+      {
+        no: 37,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati perilaku berikut:\n\n\"Sambil menunggu jemputan pulang sekolah di lobi sekolah yang bersih, Salma memanfaatkan aplikasi Al-Qur'an di ponselnya untuk mengulang (murojaah) hafalan surah-surah pendek daripada menghabiskan waktu dengan bergosip.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan perilaku Salma?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Memanfaatkan teknologi digital untuk menjaga hafalan Al-Qur'an di waktu luang adalah wujud kecintaan pada Al-Qur'an yang sangat positif."
+      },
+      {
+        no: 38,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pandangan berikut:\n\n\"Seorang siswa beranggapan bahwa ajaran Al-Qur'an hanya cocok diterapkan pada zaman dahulu dan tidak lagi relevan untuk menjawab tantangan etika penggunaan kecerdasan buatan (AI) dan teknologi modern.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pandangan siswa tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Prinsip kejujuran, keadilan, dan pertanggungjawaban moral dalam Al-Qur'an bersifat universal dan selalu relevan membimbing etika pemanfaatan teknologi di setiap era."
+      },
+      {
+        no: 39,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati inisiatif berikut:\n\n\"Ketika terjadi kasus ejekan antar-siswa di kelas, pengurus kelas mengajak teman-teman berdiskusi mencari solusi damai berdasarkan nilai persaudaraan dan larangan saling mengolok dalam Al-Qur'an.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan inisiatif pengurus kelas tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Menjadikan nilai-nilai Al-Qur'an sebagai rujukan penyelesaian masalah sosial di kelas membuktikan bahwa Al-Qur'an benar-benar hidup sebagai pedoman akhlak."
+      },
+      {
+        no: 40,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati tindakan berikut:\n\n\"Tanpa mengecek mushaf maupun penjelasan guru, Dani langsung meneruskan potongan gambar berisi terjemahan setengah ayat Al-Qur'an yang beredar di grup pesan instan karena mengira hal itu pasti bernilai dakwah.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan tindakan Dani?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Memotong ayat dari konteks aslinya berisiko menimbulkan salah paham makna; mencintai Al-Qur'an menuntut sikap tabayyun dan ketelitian sebelum menyebarkannya."
+      }
+    ]
   },
   {
     id: "b3",
