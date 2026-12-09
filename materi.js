@@ -1679,11 +1679,562 @@ const BAB = [
   {
     id: "b4",
     judul: "Ibadah dengan Disiplin dan Penuh Harap kepada Allah Swt.",
-    ringkas: "Ketentuan dan hikmah salat gerhana, salat istisqa, dan salat jenazah.",
-    isi: [["Materi Bab 4", "Konten dan 40 soal HOTS Bab 4 siap ditambahkan pada tahap berikutnya."]],
-    ayat: [["29:45", "al-Ankabut"]],
-    ulangan: { q: "Contoh soal Bab 4 (menunggu pembaruan 40 soal Bab 4).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 },
-    latihan: { q: "Contoh latihan Bab 4 (menunggu pembaruan 40 soal Bab 4).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 }
+    ringkas: "Memahami ketentuan dan hikmah Salat Gerhana (Kusuf dan Khusuf), Salat Istisqa, dan Salat Jenazah, serta menelaah Q.S. al-Ankabut/29:45, Q.S. Fussilat/41:37, dan Q.S. Nuh/71:10 dalam membangun disiplin ibadah dan harapan kepada Allah Swt.",
+    isi: [
+      [
+        "1. Disiplin Ibadah dan Sikap Penuh Harap (Raja')",
+        [
+          "Salat yang dilaksanakan dengan disiplin dan khusyuk berfungsi membentengi diri dari perbuatan keji dan mungkar sebagaimana ditegaskan dalam Q.S. al-Ankabut/29:45.",
+          "Dalam menghadapi fenomena alam maupun musibah kehidupan, seorang muslim memadukan ikhtiar nyata dengan sikap raja' (penuh harap kepada rahmat Allah Swt.) melalui salat-salat sunah berjamaah dan doa."
+        ]
+      ],
+      [
+        "2. Salat Gerhana (Salat Kusuf dan Khusuf)",
+        [
+          "Salat Gerhana hukumnya sunah muakkad ketika terjadi gerhana matahari (Salat Kusuf, bacaan sirr/pelan pada siang hari) maupun gerhana bulan (Salat Khusuf, bacaan jahr/nyaring pada malam hari).",
+          "Berdasarkan Q.S. Fussilat/41:37, matahari dan bulan adalah tanda kebesaran Allah sehingga manusia dilarang menyembahnya dan diperintahkan bersujud hanya kepada Allah yang menciptakannya.",
+          "Tata cara khas Salat Gerhana: dilaksanakan 2 rakaat tanpa azan dan iqamah; setiap rakaat terdiri atas 2 kali berdiri (membaca Al-Fatihah dan surah panjang) serta 2 kali rukuk, kemudian ditutup dengan 2 khutbah."
+        ]
+      ],
+      [
+        "3. Salat Istisqa (Salat Memohon Hujan)",
+        [
+          "Salat Istisqa adalah salat sunah muakkad 2 rakaat di tanah lapang untuk memohon turunnya hujan kepada Allah Swt. saat terjadi kemarau panjang atau kekeringan.",
+          "Selaras dengan Q.S. Nuh/71:10–12, sebelum pelaksanaan Salat Istisqa umat Islam dianjurkan bertobat, memperbanyak istigfar, bersedekah, mengembalikan hak orang lain, serta berpuasa tiga hari.",
+          "Tata cara Salat Istisqa menyerupai salat Id (tanpa azan/iqamah, 7 kali takbir tambahan pada rakaat pertama dan 5 kali pada rakaat kedua), dilanjutkan 2 khutbah yang memperbanyak istigfar serta khatib membalikkan posisi selendang (rida) sebagai simbol harapan perubahan keadaan."
+        ]
+      ],
+      [
+        "4. Salat Jenazah",
+        [
+          "Salat Jenazah hukumnya fardu kifayah (kewajiban kolektif umat Islam) terhadap jenazah muslim yang telah dimandikan dan dikafani.",
+          "Posisi imam saat menyalatkan: berdiri sejajar dengan bagian kepala apabila jenazah laki-laki, dan berdiri sejajar dengan bagian tengah tubuh apabila jenazah perempuan.",
+          "Rukun Salat Jenazah ada 7: (1) niat, (2) berdiri bagi yang mampu, (3) empat kali takbir tanpa rukuk dan sujud, (4) membaca Surah Al-Fatihah setelah takbir pertama, (5) membaca salawat Nabi setelah takbir kedua, (6) mendoakan jenazah setelah takbir ketiga, serta (7) mendoakan keluarga/kaum muslimin setelah takbir keempat dan mengucapkan salam."
+        ]
+      ],
+      [
+        "5. Hikmah Ibadah Kemasyarakatan bagi Pelajar Muslim",
+        [
+          "Salat Gerhana meluruskan cara pandang dari mitos/takhayul menuju kekaguman ilmiah dan ketundukan tauhid kepada Sang Pencipta alam semesta.",
+          "Salat Istisqa melatih kerendahan hati kolektif, evaluasi dosa lingkungan, dan solidaritas berbagi air maupun pangan.",
+          "Salat Jenazah mengingatkan kepastian kematian (Q.S. Ali 'Imran/3:185) sekaligus menumbuhkan empati sosial saat takziah."
+        ]
+      ]
+    ],
+    ayat: [
+      ["29:45", "al-Ankabut"],
+      ["41:37", "Fussilat"],
+      ["71:10", "Nuh"]
+    ],
+    soal: [
+      /* ================= 1–16: PILIHAN GANDA (PG) ================= */
+      {
+        no: 1,
+        tipe: "pg",
+        level: "Middle",
+        q: "Q.S. al-Ankabut/29:45 menegaskan bahwa salat yang ditegakkan dengan benar akan mencegah pelakunya dari perbuatan 'al-fahsya' (keji) dan 'al-munkar' (mungkar). Jika seorang siswa rajin melaksanakan salat lima waktu di musala sekolah tetapi masih gemar mengejek teman dan menyontek saat ujian, evaluasi paling tepat terhadap kondisi tersebut adalah...",
+        o: [
+          "Salat fardu tidak memiliki hubungan apa pun dengan perilaku sosial seorang pelajar di luar masjid",
+          "Siswa tersebut sebaiknya menunda salat hingga akhlaknya benar-benar bersih dari kesalahan",
+          "Salat yang dilakukan baru sebatas rutinitas gerakan fisik dan belum dihayati makna pengawasan Allah di dalamnya",
+          "Perbuatan menyontek dan mengejek teman tidak termasuk perilaku mungkar apabila dilakukan kepada teman sebaya"
+        ],
+        k: 2,
+        pembahasan: "Salat yang berkualitas menghadirkan kesadaran diawasi Allah (muraqabah); jika perilaku keji dan mungkar masih terjadi, maka penghayatan makna salat perlu diperbaiki."
+      },
+      {
+        no: 2,
+        tipe: "pg",
+        level: "Hard",
+        q: "Perhatikan pesan Q.S. Fussilat/41:37 yang melarang manusia bersujud kepada matahari maupun bulan serta memerintahkan bersujud hanya kepada Allah yang menciptakannya. Saat terjadi fenomena gerhana bulan total, sebagian warga di sebuah desa masih memukul kentongan dan peralatan dapur karena meyakini bulan sedang dimakan makhluk raksasa. Pendekatan paling bijak seorang pelajar muslim berdasarkan ayat tersebut adalah...",
+        o: [
+          "Menjelaskan secara santun bahwa gerhana adalah peristiwa astronomi ciptaan Allah sekaligus mengajak warga melaksanakan Salat Khusuf berjamaah",
+          "Membiarkan keyakinan warga karena mitos gerhana merupakan warisan budaya yang tidak perlu diluruskan",
+          "Memarahi warga di depan umum dan menyita peralatan yang mereka gunakan saat gerhana berlangsung",
+          "Mengajak warga menghentikan seluruh aktivitas ibadah karena gerhana hanya fenomena alam biasa tanpa nilai spiritual"
+        ],
+        k: 0,
+        pembahasan: "Q.S. Fussilat/41:37 memadukan pemahaman hakikat ciptaan Allah (sains/tauhid) dengan ibadah sujud kepada Allah melalui Salat Khusuf."
+      },
+      {
+        no: 3,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam Q.S. Nuh/71:10–12 dijelaskan bahwa istigfar (memohon ampun kepada Allah) menjadi kunci turunnya hujan lebat dari langit serta melimpahnya rezeki dan kebun-kebun yang subur. Mengapa syariat Salat Istisqa mewajibkan jamaah didahului dengan tobat, memperbanyak istigfar, dan mengembalikan hak orang lain sebelum salat dilaksanakan?",
+        o: [
+          "Karena hujan hanya dapat turun pada wilayah yang seluruh penduduknya berprofesi sebagai petani",
+          "Karena kemarau panjang sering menjadi momentum muhasabah bahwa dosa sosial dan kelalaian manusia menghalangi turunnya keberkahan alam",
+          "Karena bacaan istigfar menggantikan kewajiban membaca Surah Al-Fatihah dalam dua rakaat Salat Istisqa",
+          "Karena pelaksanaan Salat Istisqa tidak memerlukan khutbah apabila jamaah sudah beristigfar di rumah"
+        ],
+        k: 1,
+        pembahasan: "Salat Istisqa bukan sekadar ritual meminta air, melainkan pembersihan diri dan keadilan sosial lewat tobat serta istigfar agar rahmat Allah kembali tercurah."
+      },
+      {
+        no: 4,
+        tipe: "pg",
+        level: "Middle",
+        q: "Sekolahmu menyelenggarakan Salat Kusuf berjamaah pada pukul 10.30 WIB saat terjadi gerhana matahari sebagian, sedangkan pengurus masjid kampung menyelenggarakan Salat Khusuf pada pukul 21.00 WIB saat terjadi gerhana bulan. Perbedaan teknis pelaksanaan bacaan imam pada kedua salat tersebut adalah...",
+        o: [
+          "Salat Kusuf dibaca jahr (nyaring), sedangkan Salat Khusuf dibaca sirr (pelan)",
+          "Keduanya wajib dibaca sirr (pelan) karena dilaksanakan di luar waktu salat fardu lima waktu",
+          "Salat Kusuf dibaca sirr (pelan) karena dilaksanakan siang hari, sedangkan Salat Khusuf dibaca jahr (nyaring) karena dilaksanakan malam hari",
+          "Keduanya dilaksanakan tanpa membaca surah setelah Al-Fatihah agar segera selesai sebelum gerhana berakhir"
+        ],
+        k: 2,
+        pembahasan: "Salat Kusuf (gerhana matahari) terjadi pada siang hari sehingga bacaannya sirr (pelan), sedangkan Salat Khusuf (gerhana bulan) terjadi pada malam hari sehingga bacaannya jahr (nyaring)."
+      },
+      {
+        no: 5,
+        tipe: "pg",
+        level: "Hard",
+        q: "Salat Gerhana memiliki struktur rakaat yang unik, yaitu setiap rakaat memiliki dua kali berdiri membaca Al-Fatihah dan dua kali rukuk. Apabila seorang makmum datang terlambat (masbuk) dan baru sempat mengikuti rukuk kedua pada rakaat pertama bersama imam, status rakaat makmum tersebut adalah...",
+        o: [
+          "Sudah terhitung mendapat satu rakaat penuh karena sempat mengikuti rukuk sebelum sujud",
+          "Tidak terhitung mendapat rakaat pertama sehingga ia wajib menambah satu rakaat lengkap (dengan 2 kali rukuk) setelah imam salam",
+          "Salatnya langsung batal dan harus menunggu pelaksanaan gerhana berikutnya",
+          "Cukup menambah satu kali rukuk saja sambil duduk setelah imam mengucapkan salam"
+        ],
+        k: 1,
+        pembahasan: "Dalam Salat Gerhana, satu rakaat dihitung sah apabila makmum mendapati rukuk pertama bersama imam; jika tertinggal rukuk pertama, ia wajib mengganti satu rakaat penuh."
+      },
+      {
+        no: 6,
+        tipe: "pg",
+        level: "Hard",
+        q: "Pada saat menyampaikan khutbah kedua dalam Salat Istisqa, khatib disunahkan menghadap kiblat dan membalikkan posisi selendang atau sorban (rida) yang dipakainya (bagian kanan dipindah ke kiri dan bagian atas ke bawah). Makna filosofis di balik tindakan simbolis tersebut adalah...",
+        o: [
+          "Menunjukkan kepada jamaah bahwa khutbah telah selesai dan jamaah boleh segera pulang",
+          "Melambangkan harapan dan permohonan kepada Allah Swt. agar mengubah kondisi kemarau yang kering menjadi musim hujan yang subur",
+          "Menandai bahwa khatib merupakan tokoh masyarakat yang paling berjasa dalam acara tersebut",
+          "Menghindari terik sinar matahari di lapangan terbuka saat berdoa menghadap kiblat"
+        ],
+        k: 1,
+        pembahasan: "Membalikkan rida adalah sunah Nabi saw. sebagai tafa'ul (optimisme dan pengharapan simbolis) agar Allah membalikkan keadaan sulit/kering menjadi lapang/subur."
+      },
+      {
+        no: 7,
+        tipe: "pg",
+        level: "Middle",
+        q: "Sebuah desa mengalami kekeringan ekstrem selama tujuh bulan. Takmir masjid bersama warga bersepakat melaksanakan Salat Istisqa pada hari Jumat pagi. Tempat pelaksanaan yang paling utama sesuai sunah Rasulullah saw. untuk Salat Istisqa adalah...",
+        o: [
+          "Di dalam ruang utama masjid yang tertutup rapat agar terhindar dari debu",
+          "Di halaman rumah masing-masing warga secara sendiri-sendiri tanpa berjamaah",
+          "Di tanah lapang terbuka secara berjamaah dengan berpakaian sederhana dan penuh kerendahan hati",
+          "Di aula balai desa dengan pakaian pesta yang mewah dan perhiasan lengkap"
+        ],
+        k: 2,
+        pembahasan: "Salat Istisqa disunahkan dilaksanakan berjamaah di tanah lapang terbuka dengan berpakaian sederhana sebagai wujud ketundukan (tawadhu') di hadapan Allah Swt."
+      },
+      {
+        no: 8,
+        tipe: "pg",
+        level: "Hard",
+        q: "Hukum melaksanakan Salat Jenazah bagi umat Islam adalah 'fardu kifayah'. Jika di sebuah perumahan terdapat seorang warga muslim yang wafat, lalu seluruh warga muslim di perumahan tersebut tidak ada satu pun yang mau mengurus dan menyalatkannya karena sibuk bekerja, konsekuensi hukum syariat yang terjadi adalah...",
+        o: [
+          "Hanya ketua RT saja yang menanggung dosa sementara warga lainnya terbebas",
+          "Tidak ada seorang pun yang berdosa karena mengurus jenazah bersifat sukarela",
+          "Seluruh warga muslim di wilayah tersebut menanggung dosa bersama hingga ada yang menyalatkannya",
+          "Kewajiban Salat Jenazah otomatis gugur setelah jenazah dimakamkan langsung tanpa disalatkan"
+        ],
+        k: 2,
+        pembahasan: "Fardu kifayah berarti kewajiban kolektif; jika sebagian sudah menunaikannya maka gugur dosa bagi yang lain, namun jika semua meninggalkannya maka seluruhnya berdosa."
+      },
+      {
+        no: 9,
+        tipe: "pg",
+        level: "Middle",
+        q: "Salat Jenazah memiliki tata cara yang berbeda secara mendasar dari salat fardu maupun salat sunah lainnya. Ciri khas utama gerakan Salat Jenazah adalah...",
+        o: [
+          "Dilaksanakan dengan empat kali takbir dalam posisi berdiri tanpa rukuk, iktidal, sujud, maupun duduk tasyahud",
+          "Dilaksanakan dua rakaat dengan dua kali rukuk dan dua kali sujud pada setiap rakaatnya",
+          "Diawali dengan azan dan iqamah serta diakhiri dengan sujud sahwi sebelum salam",
+          "Dilaksanakan dalam posisi duduk bersila di samping keranda jenazah"
+        ],
+        k: 0,
+        pembahasan: "Salat Jenazah terdiri atas 4 takbir sambil berdiri (bagi yang mampu) tanpa rukuk dan sujud, karena esensinya adalah rangkaian pujian kepada Allah, salawat, dan doa bagi jenazah."
+      },
+      {
+        no: 10,
+        tipe: "pg",
+        level: "Middle",
+        q: "Di musala sekolah diselenggarakan praktik Salat Jenazah menggunakan keranda peraga. Apabila jenazah yang disalatkan adalah seorang perempuan muslimah, posisi berdiri imam yang paling sesuai dengan sunah Rasulullah saw. adalah...",
+        o: [
+          "Sejajar dengan bagian kepala jenazah",
+          "Sejajar dengan bagian ujung kaki jenazah",
+          "Di belakang saf makmum paling belakang",
+          "Sejajar dengan bagian tengah tubuh (perut/pinggang) jenazah"
+        ],
+        k: 3,
+        pembahasan: "Sunah posisi imam dalam Salat Jenazah adalah sejajar dengan kepala jenazah laki-laki dan sejajar dengan bagian tengah tubuh jenazah perempuan."
+      },
+      {
+        no: 11,
+        tipe: "pg",
+        level: "Hard",
+        q: "Perhatikan urutan bacaan Salat Jenazah berikut:\n1) Membaca doa khusus bagi jenazah (Allahummaghfir lahu...)\n2) Membaca Surah Al-Fatihah\n3) Membaca doa bagi keluarga yang ditinggalkan dan kaum muslimin (Allahumma la tahrimna ajrahu...)\n4) Membaca salawat atas Nabi Muhammad saw.\nUrutan bacaan yang tepat setelah takbir pertama, kedua, ketiga, dan keempat secara berturut-turut adalah...",
+        o: [
+          "2 – 4 – 1 – 3",
+          "2 – 1 – 4 – 3",
+          "4 – 2 – 1 – 3",
+          "1 – 2 – 3 – 4"
+        ],
+        k: 0,
+        pembahasan: "Urutan baku Salat Jenazah: Takbir 1 → Al-Fatihah (2); Takbir 2 → Salawat Nabi (4); Takbir 3 → Doa untuk jenazah (1); Takbir 4 → Doa penutup (3) lalu salam."
+      },
+      {
+        no: 12,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam Salat Jenazah setelah takbir ketiga, imam membaca doa:\nاللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا\nPenggunaan kata ganti 'لَهَا' (laha) pada lafaz doa tersebut menunjukkan bahwa jenazah yang sedang disalatkan adalah...",
+        o: [
+          "Seorang laki-laki dewasa",
+          "Seorang perempuan muslimah",
+          "Banyak jenazah laki-laki sekaligus",
+          "Jenazah yang belum diketahui identitasnya"
+        ],
+        k: 1,
+        pembahasan: "Dhamir (kata ganti) '-ha' (لَهَا) dalam bahasa Arab merujuk pada tunggal perempuan (muannats), sedangkan '-hu' (لَهُ) untuk tunggal laki-laki."
+      },
+      {
+        no: 13,
+        tipe: "pg",
+        level: "Hard",
+        q: "Seorang ulama atau kerabat muslim wafat di luar negeri dan dimakamkan di negara tersebut karena jarak yang sangat jauh. Umat Islam di tanah air tetap dapat memberikan penghormatan dan doa melalui pelaksanaan...",
+        o: [
+          "Salat Istisqa secara berjamaah di lapangan desa",
+          "Salat Kusuf pada siang hari di masjid raya",
+          "Salat Gaib dengan tata cara dan rukun yang sama seperti Salat Jenazah",
+          "Salat Tahajud yang digabungkan dengan sujud syukur"
+        ],
+        k: 2,
+        pembahasan: "Salat Gaib disyariatkan untuk menyalatkan jenazah muslim yang berada di tempat jauh atau jenazahnya tidak dapat dihadirkan di hadapan jamaah."
+      },
+      {
+        no: 14,
+        tipe: "pg",
+        level: "Middle",
+        q: "Sebuah kecamatan mengalami kekeringan akibat musim kemarau panjang. Selain menyelenggarakan Salat Istisqa berjamaah, langkah nyata masyarakat yang paling mencerminkan keseimbangan antara sikap penuh harap (raja') kepada Allah dan ikhtiar menjaga amanah alam adalah...",
+        o: [
+          "Menunggu turunnya hujan di rumah tanpa melakukan upaya penghematan air sama sekali",
+          "Menghemat penggunaan air bersih, membuat lubang biopori/resapan, serta berhenti menebang pohon di kawasan hulu",
+          "Menyalakan petasan di lapangan terbuka agar awan hujan segera berkumpul",
+          "Memborong seluruh pasokan air minum kemasan untuk ditimbun di gudang pribadi"
+        ],
+        k: 1,
+        pembahasan: "Sikap penuh harap (raja') dalam Islam selalu beriringan dengan ikhtiar perbaikan lingkungan (konservasi air dan penghijauan), bukan sikap pasif."
+      },
+      {
+        no: 15,
+        tipe: "pg",
+        level: "Middle",
+        q: "Ayah dari salah satu teman sekelasmu wafat pada pagi hari. Sebagai pengurus kelas yang meneladani nilai kepedulian sosial dalam materi Salat Jenazah dan takziah, tindakan paling tepat yang dilakukan bersama teman-teman adalah...",
+        o: [
+          "Mengunjungi rumah duka (takziah) dengan berpakaian sopan, ikut menyalatkan jenazah, serta mendoakan dan menguatkan hati teman tersebut",
+          "Mengunggah foto jenazah dari jarak dekat ke status media sosial untuk mencari perhatian pengikut",
+          "Bercanda dengan suara keras di teras rumah duka agar suasana terlihat ceria",
+          "Menunda ucapan belasungkawa hingga beberapa bulan kemudian agar tidak merepotkan"
+        ],
+        k: 0,
+        pembahasan: "Adab takziah meliputi hadir mendoakan, menyalatkan jenazah, menjaga ketenangan serta kesopanan, dan menghibur keluarga yang berduka."
+      },
+      {
+        no: 16,
+        tipe: "pg",
+        level: "Hard",
+        q: "Bandingkan karakteristik antara Salat Gerhana dan Salat Istisqa! Persamaan mendasar yang terdapat pada kedua jenis salat sunah tersebut adalah...",
+        o: [
+          "Keduanya dilaksanakan dengan dua kali rukuk pada setiap rakaatnya",
+          "Keduanya memiliki tujuh takbir tambahan pada rakaat pertama dan lima takbir tambahan pada rakaat kedua",
+          "Keduanya disunahkan dilaksanakan berjamaah tanpa azan dan iqamah serta disertai dua khutbah setelah salat",
+          "Keduanya hanya boleh dilaksanakan pada malam hari saat bulan purnama tiba"
+        ],
+        k: 2,
+        pembahasan: "Baik Salat Gerhana maupun Salat Istisqa disunahkan berjamaah, tidak diawali azan/iqamah (cukup seruan 'ash-shalatu jami'ah'), dan disertai dua khutbah setelah salat."
+      },
+
+      /* ================= 17–26: PILIHAN GANDA KOMPLEKS (PGK) ================= */
+      {
+        no: 17,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Cermati kandungan Q.S. Fussilat/41:37 dan ketentuan Salat Gerhana! Pilihlah DUA atau LEBIH pernyataan yang TEPAT sesuai ajaran Islam:",
+        o: [
+          "Matahari dan bulan merupakan tanda-tanda kekuasaan Allah Swt. sehingga tidak boleh disembah",
+          "Salat Gerhana bertujuan mengusir roh jahat yang sedang menelan matahari atau bulan",
+          "Setiap rakaat Salat Gerhana terdiri atas dua kali berdiri membaca Al-Fatihah dan dua kali rukuk",
+          "Gerhana merupakan momentum bagi umat Islam untuk memperbanyak zikir, doa, istigfar, dan sedekah",
+          "Salat Gerhana wajib dilaksanakan secara sendirian di kamar tertutup tanpa khutbah"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Q.S. Fussilat/41:37 meluruskan tauhid bahwa matahari/bulan adalah makhluk Allah; Salat Gerhana dilaksanakan dengan 2 kali rukuk per rakaat disertai zikir, doa, dan sedekah."
+      },
+      {
+        no: 18,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Perhatikan daftar gerakan dan bacaan berikut! Pilihlah unsur-unsur yang termasuk RUKUN Salat Jenazah:",
+        o: [
+          "Membaca Surah Al-Fatihah setelah takbir pertama",
+          "Rukuk dengan tuma'ninah setelah membaca surah pendek",
+          "Membaca salawat atas Nabi Muhammad saw. setelah takbir kedua",
+          "Membaca doa khusus bagi jenazah setelah takbir ketiga",
+          "Mengucapkan salam setelah takbir keempat dan doa penutup"
+        ],
+        k: [0, 2, 3, 4],
+        pembahasan: "Rukun Salat Jenazah tidak mencakup rukuk dan sujud, melainkan niat, berdiri bagi yang mampu, 4 takbir, Al-Fatihah, salawat Nabi, doa jenazah, doa penutup, dan salam."
+      },
+      {
+        no: 19,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Analisislah perbedaan teknis antara Salat Gerhana dan Salat Istisqa! Pilihlah pernyataan komparatif yang BENAR:",
+        o: [
+          "Salat Gerhana memiliki dua kali rukuk pada tiap rakaat, sedangkan Salat Istisqa hanya satu kali rukuk pada tiap rakaat",
+          "Salat Istisqa memiliki 7 takbir tambahan pada rakaat pertama dan 5 takbir pada rakaat kedua, sedangkan Salat Gerhana tidak",
+          "Khutbah Salat Istisqa menekankan perbanyak istigfar dan membalikkan selendang (rida), sedangkan khutbah Gerhana menekankan ketundukan pada tanda kekuasaan Allah",
+          "Salat Gerhana diawali azan keras, sedangkan Salat Istisqa diawali iqamah saja",
+          "Salat Gerhana berkaitan dengan fenomena astronomi matahari/bulan, sedangkan Salat Istisqa berkaitan dengan permohonan hujan saat kemarau"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Keduanya sama-sama tanpa azan/iqamah, namun berbeda pada jumlah rukuk (Gerhana 2x per rakaat), takbir zawaid (Istisqa 7x & 5x), dan tema khutbahnya."
+      },
+      {
+        no: 20,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Sebelum melaksanakan Salat Istisqa di tanah lapang, para ulama menganjurkan beberapa amalan persiapan. Pilihlah amalan yang TEPAT dilakukan menjelang Salat Istisqa:",
+        o: [
+          "Bertaubat dengan sungguh-sungguh dan memperbanyak istigfar atas segala dosa",
+          "Mengembalikan hak-hak orang lain yang pernah dizalimi serta menyelesaikan perselisihan",
+          "Memakai pakaian paling mewah dan perhiasan emas agar terlihat menonjol di lapangan",
+          "Memperbanyak sedekah kepada fakir miskin dan berpuasa tiga hari sebelum hari pelaksanaan",
+          "Membawa hewan ternak atau menyertakan seluruh lapisan masyarakat dengan sikap rendah hati"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Persiapan Salat Istisqa menekankan kerendahan hati (bukan pakaian mewah), tobat, istigfar, keadilan sosial, sedekah, dan puasa."
+      },
+      {
+        no: 21,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Q.S. al-Ankabut/29:45 menyebutkan bahwa salat mencegah perbuatan keji dan mungkar. Manakah perilaku pelajar berikut yang menunjukkan bahwa salatnya telah membuahkan hasil nyata?",
+        o: [
+          "Menjaga lisan dari ucapan kotor, fitnah, dan perundungan di media sosial maupun di kelas",
+          "Tetap melaksanakan salat tepat waktu meskipun sedang berada di tempat wisata atau kegiatan luar sekolah",
+          "Merasa paling saleh sehingga merendahkan teman yang masih belajar memperbaiki bacaan salatnya",
+          "Menolak ajakan berbuat curang karena sadar Allah Swt. selalu melihat setiap gerak-geriknya",
+          "Menghormati guru dan menyayangi sesama teman dengan tulus"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Salat yang berdampak pada karakter melahirkan disiplin waktu, kejujuran, penjagaan lisan, dan akhlak mulia tanpa kesombongan spiritual."
+      },
+      {
+        no: 22,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Cermati ketentuan pelaksanaan Salat Jenazah berikut! Manakah pernyataan yang BENAR sesuai syariat Islam?",
+        o: [
+          "Jenazah muslim wajib dimandikan dan dikafani terlebih dahulu sebelum disalatkan (kecuali syahid perang)",
+          "Posisi imam saat menyalatkan jenazah laki-laki berdiri sejajar dengan bagian kepala jenazah",
+          "Salat Jenazah hanya sah apabila dikerjakan oleh minimal empat puluh orang laki-laki dewasa",
+          "Salat Jenazah boleh dikerjakan oleh laki-laki maupun perempuan secara berjamaah",
+          "Apabila jenazah berada di tempat yang sangat jauh, kaum muslimin dapat melaksanakan Salat Gaib"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Salat Jenazah tidak mensyaratkan jumlah minimal 40 orang; sah dikerjakan laki-laki maupun perempuan setelah jenazah disucikan dan dikafani."
+      },
+      {
+        no: 23,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Dalam sebuah pelatihan pengurusan jenazah di sekolah, siswa diminta memeriksa ketepatan urutan praktik Salat Jenazah. Pilihlah tahapan yang SESUAI dengan tuntunan fikih:",
+        o: [
+          "Setelah takbir pertama (takbiratul ihram), membaca ta'awudz, basmalah, dan Surah Al-Fatihah",
+          "Setelah takbir kedua, membaca salawat kepada Nabi Muhammad saw. (seperti salawat Ibrahimiyah)",
+          "Setelah takbir ketiga, membaca doa memohonkan ampunan dan rahmat khusus bagi jenazah",
+          "Setelah takbir keempat, langsung rukuk singkat sebelum mengucapkan salam ke kanan dan ke kiri",
+          "Setelah takbir keempat, membaca doa bagi keluarga yang ditinggalkan lalu mengucapkan salam"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Dalam Salat Jenazah tidak ada rukuk pada bagian mana pun; setelah takbir keempat dibaca doa penutup lalu salam."
+      },
+      {
+        no: 24,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Ibadah-ibadah kemasyarakatan seperti Salat Gerhana, Salat Istisqa, dan Salat Jenazah menyimpan nilai pendidikan karakter yang mendalam. Pilihlah nilai-nilai yang terbangun melalui ketiganya:",
+        o: [
+          "Kesadaran akan keterbatasan manusia di hadapan kekuasaan dan ketetapan Allah Swt.",
+          "Solidaritas sosial dan kepedulian kolektif saat masyarakat menghadapi krisis kekeringan atau kedukaan",
+          "Sikap individualistis yang hanya mementingkan keselamatan diri sendiri",
+          "Kedisiplinan mengikuti pimpinan imam dan keteraturan dalam barisan saf berjamaah",
+          "Kepekaan untuk segera bertaubat dan memperbaiki hubungan baik dengan sesama manusia"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Ketiga salat tersebut mendidik kerendahan hati tauhid, empati sosial, disiplin berjamaah, dan kesadaran muhasabah diri."
+      },
+      {
+        no: 25,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Perhatikan ketentuan doa jenazah pada takbir ketiga berikut! Pilihlah pernyataan yang TEPAT mengenai penyesuaian lafaz doa tersebut:",
+        o: [
+          "Untuk jenazah laki-laki tunggal digunakan kata ganti 'lahu' (لَهُ)",
+          "Untuk jenazah perempuan tunggal digunakan kata ganti 'laha' (لَهَا)",
+          "Untuk jenazah anak-anak yang belum balig, doa difokuskan agar ia menjadi tabungan pahala dan syafaat bagi kedua orang tuanya",
+          "Lafaz doa setelah takbir ketiga tidak boleh dibaca menggunakan bahasa Arab",
+          "Doa jenazah berisi permohonan ampunan, rahmat, keselamatan, dan kelapangan kubur bagi almarhum/almarhumah"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Lafaz doa disesuaikan dengan jenis kelamin dan usia jenazah (laki-laki, perempuan, atau anak-anak) dan dibaca dalam bahasa Arab."
+      },
+      {
+        no: 26,
+        tipe: "pgk",
+        level: "Hard",
+        q: "OSIS dan Rohis SMP Nusantara berencana mengadakan kegiatan edukasi saat fenomena Gerhana Matahari akan melintasi wilayah sekolah pada siang hari. Program mana saja yang paling tepat dan edukatif?",
+        o: [
+          "Mengajak seluruh siswa muslim melaksanakan Salat Kusuf berjamaah di musala/lapangan sekolah",
+          "Menyediakan kacamata gerhana standar atau proyeksi lubang jarum agar siswa dapat mengamati ayat kauniyah dengan aman",
+          "Mengajak siswa menatap matahari langsung dengan mata telanjang untuk menguji keberanian",
+          "Menyelenggarakan khutbah singkat yang mengaitkan fenomena gerhana dengan Q.S. Fussilat/41:37 dan dorongan bersedekah",
+          "Menyebarkan selebaran berisi ramalan nasib buruk berdasarkan waktu terjadinya gerhana"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Memadukan Salat Kusuf, pengamatan astronomi yang aman (tanpa merusak mata), dan khutbah tadabbur Q.S. Fussilat/41:37 adalah pendekatan terbaik."
+      },
+
+      /* ================= 27–33: BENAR / SALAH (BS) ================= */
+      {
+        no: 27,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Hukum melaksanakan Salat Jenazah adalah fardu 'ain bagi setiap individu muslim di seluruh dunia yang mendengar berita kematian seseorang.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Hukum Salat Jenazah adalah fardu kifayah (kewajiban kolektif), bukan fardu 'ain."
+      },
+      {
+        no: 28,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Pada setiap rakaat Salat Gerhana (Kusuf maupun Khusuf), jamaah melakukan dua kali berdiri membaca Surah Al-Fatihah dan dua kali rukuk.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Salat Gerhana terdiri atas 2 rakaat, dan dalam setiap rakaatnya terdapat 2 kali berdiri (Al-Fatihah + surah) serta 2 kali rukuk."
+      },
+      {
+        no: 29,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Sebelum memulai Salat Istisqa di tanah lapang, muazin disunahkan mengumandangkan azan dan iqamah dengan suara lantang sebagaimana pelaksanaan Salat Jumat.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Salat Istisqa (seperti halnya Salat Id dan Salat Gerhana) dilaksanakan tanpa azan dan iqamah, cukup dengan seruan 'ash-shalatu jami'ah'."
+      },
+      {
+        no: 30,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Q.S. Fussilat/41:37 menegaskan bahwa matahari dan bulan adalah tanda-tanda kekuasaan Allah Swt., sehingga manusia dilarang bersujud kepada keduanya dan diperintahkan bersujud hanya kepada Allah yang menciptakannya.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Ayat tersebut meluruskan akidah tauhid agar manusia mengagumi Pencipta matahari dan bulan, bukan menyembah bendanya."
+      },
+      {
+        no: 31,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Dalam urutan rukun Salat Jenazah, bacaan Surah Al-Fatihah dibaca setelah takbir kedua, sedangkan bacaan salawat atas Nabi Muhammad saw. dibaca setelah takbir pertama.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Urutan yang benar adalah membaca Surah Al-Fatihah setelah takbir pertama, dan membaca salawat Nabi setelah takbir kedua."
+      },
+      {
+        no: 32,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Ketika menyalatkan jenazah seorang perempuan muslimah, imam disunahkan berdiri sejajar dengan bagian tengah tubuh jenazah.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Posisi imam berdiri sejajar dengan bagian tengah tubuh untuk jenazah perempuan, dan sejajar dengan bagian kepala untuk jenazah laki-laki."
+      },
+      {
+        no: 33,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Q.S. Nuh/71:10–12 mengajarkan bahwa memperbanyak istigfar dan memohon ampunan kepada Allah Swt. merupakan salah satu sebab turunnya hujan yang lebat dan keberkahan rezeki.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Ayat tersebut menjelaskan janji Allah menurunkan hujan lebat ('yursilis-sama'a 'alaikum midrara') bagi kaum yang beristigfar dengan tulus."
+      },
+
+      /* ================= 34–40: SETUJU / TIDAK SETUJU (STS) ================= */
+      {
+        no: 34,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kasus berikut:\n\n\"Saat terjadi gerhana bulan total di malam hari, Pak RT mengajak warga membunyikan panci dan beduk ramai-ramai di jalan karena percaya bulan sedang ditelan raksasa, sementara masjid kampung dibiarkan sepi tanpa Salat Khusuf.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan ajakan Pak RT tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Kepercayaan bulan dimakan raksasa adalah mitos yang bertentangan dengan akidah dan ilmu pengetahuan; saat gerhana umat Islam dianjurkan melaksanakan Salat Khusuf dan berzikir (Q.S. Fussilat/41:37)."
+      },
+      {
+        no: 35,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati perilaku berikut:\n\n\"Ketika wilayahnya dilanda kemarau panjang, remaja masjid mengajak warga memperbanyak istigfar, mengumpulkan sedekah untuk warga kekurangan air, melaksanakan Salat Istisqa bersama, sekaligus membersihkan saluran mata air desa.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan langkah remaja masjid tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Langkah tersebut memadukan ketundukan doa dan istigfar (Q.S. Nuh/71:10), kepedulian sosial (sedekah), serta ikhtiar merawat sumber air."
+      },
+      {
+        no: 36,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pandangan berikut:\n\n\"Seorang siswa berpendapat bahwa hadir menyalatkan jenazah tetangga yang wafat tidak perlu dilakukan oleh kalangan pelajar karena kewajiban fardu kifayah pasti sudah digugurkan oleh para pengurus masjid.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan pandangan siswa tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Meskipun fardu kifayah gugur bila sudah ada yang melaksanakan, ikut menyalatkan jenazah adalah sunah yang berpahala besar sekaligus wujud empati dan silaturahmi bertetangga."
+      },
+      {
+        no: 37,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati sikap berikut:\n\n\"Meskipun jadwal latihan pramuka dan persiapan lomba kelas sangat padat, Naufal tetap meminta izin sejenak saat azan berkumandang untuk melaksanakan salat berjamaah dengan tertib, serta menjaga tutur katanya tetap sopan kepada adik kelas.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan sikap Naufal?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Naufal menunjukkan disiplin salat yang selaras dengan akhlak mulia sebagaimana tujuan salat dalam Q.S. al-Ankabut/29:45."
+      },
+      {
+        no: 38,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati tindakan berikut:\n\n\"Saat terjadi gerhana matahari pada jam istirahat sekolah, beberapa siswa menantang teman-temannya menatap matahari secara langsung tanpa alat pelindung sambil mengolok-olok teman lain yang bergegas menuju musala untuk Salat Kusuf.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan tindakan beberapa siswa tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Menatap gerhana matahari tanpa filter khusus dapat merusak retina mata, dan mengolok-olok teman yang beribadah mencerminkan hilangnya rasa hormat terhadap tanda kebesaran Allah."
+      },
+      {
+        no: 39,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati inisiatif berikut:\n\n\"Setelah mendengar kabar duka bahwa ibu dari salah satu teman sekelas wafat, ketua kelas segera berkoordinasi dengan wali kelas untuk mengajak teman-teman bertakziah bersama, ikut menyalatkan jenazah, dan menyerahkan santunan duka cita secara sopan.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan inisiatif ketua kelas tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Inisiatif tersebut mewujudkan ukhuwah Islamiyah, adab takziah yang santun, serta kepedulian nyata kepada sesama pelajar."
+      },
+      {
+        no: 40,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati perilaku berikut:\n\n\"Pak Darmo selalu hadir di barisan terdepan setiap kali warga mengadakan Salat Istisqa untuk memohon turunnya hujan, tetapi sehari-hari ia tetap membuang sampah plastik ke sungai dan menebang pohon di lereng bukit tanpa izin.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan perilaku Pak Darmo?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Doa memohon hujan dalam Salat Istisqa harus dibarengi tobat dari perilaku merusak alam; merusak daerah resapan air justru bertentangan dengan makna istigfar dan syukur nikmat."
+      }
+    ]
   },
   {
     id: "b5",
