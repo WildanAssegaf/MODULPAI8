@@ -3,11 +3,18 @@
 const DEMO = !FIREBASE_CONFIG.apiKey;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const HURUF = ["A","B","C","D"];
+const HURUF = ["A","B","C","D","E"];
 const XP = { MATERI: 50, LATIHAN: 0, ULANGAN: 100 };
 const KKM = 75;
 const MAX_REMIDI = 3;
 const MAX_KELUAR_TAB = 3;
+
+const LABEL_TIPE = {
+  pg: "Pilihan Ganda",
+  pgk: "Pilihan Ganda Kompleks (Pilih >1)",
+  bs: "Benar / Salah",
+  sts: "Setuju / Tidak Setuju"
+};
 
 const waktu = t => t ? new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "-";
 const waktuJadwal = iso => {
@@ -24,7 +31,7 @@ function snack(msg){
   clearTimeout(snack.t); snack.t = setTimeout(() => s.classList.remove("show"), 4000);
 }
 
-/* ---------- Penyimpanan: Firebase, atau demo (hanya di browser ini) ---------- */
+/* ---------- Penyimpanan: Firebase, atau demo ---------- */
 function demoStore(){
   const KEY = "lmspai-demo", subs = new Set();
   let mem = {};
@@ -131,6 +138,12 @@ let kunciSiswaCache = {};
 let guruTab = "pantau", filterKelas = "", csvSep = ";", autoBackup = false, backupTimer, backupInfo = "";
 let wakeLockSentinel = null, isAlertOpen = false, lastTabViolationAt = 0, lastLockSnapshot = "";
 
+// State pengerjaan bank soal (40 soal per bab)
+let draftUlangan = {}; // { b1: { 0: 1, 16: [0,2,3], ... } }
+let idxUlangan = {};   // { b1: 0 }
+let draftLatihan = {}; // { b1: { 0: { ans: 1, checked: true }, ... } }
+let idxLatihan = {};   // { b1: 0 }
+
 const ICON = {
   beranda:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
   materi:'<path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zm0 0v14"/>',
@@ -139,6 +152,30 @@ const ICON = {
   guru:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/>'
 };
 const MENU = [["beranda","Dashboard"],["materi","Materi"],["ulangan","Ulangan Harian"],["latihan","Latihan Soal"],["guru","Laman Guru"]];
+
+/* ---------- Logika Penilaian Multi-Tipe Soal (PG, PGK, BS, STS) ---------- */
+function cekJawabanItem(item, ans){
+  if (ans === undefined || ans === null) return false;
+  if (item.tipe === "pgk") {
+    if (!Array.isArray(ans) || !Array.isArray(item.k)) return false;
+    if (ans.length !== item.k.length) return false;
+    const a = [...ans].map(Number).sort((x,y) => x - y);
+    const k = [...item.k].map(Number).sort((x,y) => x - y);
+    return a.every((v, idx) => v === k[idx]);
+  }
+  return Number(ans) === Number(item.k);
+}
+
+function hitungSkorBankSoal(babObj, jawabanMap){
+  const daftar = babObj.soal || [];
+  if (!daftar.length) return { benar: 0, total: 0, skor: 0 };
+  let benar = 0;
+  daftar.forEach((item, idx) => {
+    if (cekJawabanItem(item, jawabanMap?.[idx])) benar++;
+  });
+  const skor = Math.round((benar / daftar.length) * 100);
+  return { benar, total: daftar.length, skor };
+}
 
 /* ---------- Logika Kunci Materi, Jadwal Bab, & Pelanggaran Tab ---------- */
 function isSiswaTerkunciPelanggaran(sid){
@@ -186,11 +223,18 @@ function evaluasiUlanganBab(sid, babId, kunciDict){
   const percobaan = Number(h.percobaan || 1);
   const remidiKe = Math.max(0, percobaan - 1);
   const sisaRemidi = Math.max(0, MAX_REMIDI - remidiKe);
-  const k = kunciDict[babId];
-  if (k === undefined || k === null) {
+
+  let skor = null;
+  if (typeof h.skor === "number") {
+    skor = h.skor;
+  } else {
+    const k = kunciDict[babId];
+    if (k !== undefined && k !== null) skor = h.jawaban === k ? 100 : 0;
+  }
+
+  if (skor === null) {
     return { ada: true, percobaan, remidiKe, sisaRemidi, skor: null, lulus: false, bisaRemidi: false, selesaiFinal: false };
   }
-  const skor = h.jawaban === k ? 100 : 0;
   const lulus = skor >= KKM;
   const bisaRemidi = !lulus && remidiKe < MAX_REMIDI;
   const selesaiFinal = lulus || !bisaRemidi;
@@ -208,7 +252,7 @@ function hitungXP(sid){
 
   const xpMateri = jmlMateri * XP.MATERI;
   const xpUlangan = jmlUlangan * XP.ULANGAN;
-  const total = xpMateri + xpUlangan; // Latihan tidak menambah XP
+  const total = xpMateri + xpUlangan;
   const maxXP = Math.max(1, BAB.length) * (XP.MATERI + XP.ULANGAN);
   const level = Math.floor(total / 150) + 1;
   const sisaLevel = total % 150;
@@ -220,10 +264,9 @@ function hitungDataKlasemen(sid, kunciDict){
   const xpObj = hitungXP(sid);
   let sumUH = 0, cntUH = 0;
   for (const b of BAB) {
-    const h = data.nilai[sid]?.[b.id];
-    const k = kunciDict[b.id];
-    if (h && k !== undefined && k !== null) {
-      sumUH += (h.jawaban === k ? 100 : 0);
+    const ev = evaluasiUlanganBab(sid, b.id, kunciDict);
+    if (ev.ada && ev.skor !== null) {
+      sumUH += ev.skor;
       cntUH++;
     }
   }
@@ -293,6 +336,7 @@ async function muatKunciSiswa(){
   const nObj = data.nilai[user.id] || {};
   let berubah = false;
   for (const babId of Object.keys(nObj)) {
+    if (typeof nObj[babId]?.skor === "number") continue;
     try {
       const k = await store.get("kunci/" + babId);
       if (k !== null && k !== undefined && kunciSiswaCache[babId] !== k) {
@@ -314,7 +358,7 @@ function refresh(path){
     }
     if (page === "guru") guruBody();
     if (page === "beranda") render();
-  } else if (user && (page === "ulangan" || page === "beranda" || page === "materi" || (page === "latihan" && !$("input[type=radio]:checked")))) {
+  } else if (user && (page === "beranda" || page === "materi" || (page === "ulangan" && !sedangUlanganAktif()))) {
     render();
   }
 }
@@ -358,7 +402,6 @@ function sedangUlanganAktif(){
   if (isSiswaTerkunciPelanggaran(user.id)) return false;
   const dipilih = BAB.find(b => b.id === arg) || BAB[0];
   if (cekStatusBab(dipilih.id).terkunci) return false;
-  // Wajib sudah baca materi sebelum ulangan bisa aktif
   if (!data.materi[user.id]?.[dipilih.id]?.selesai) return false;
   const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
   return !ev.ada || ev.bisaRemidi;
@@ -508,7 +551,7 @@ function layarLoginIndex(){
         <span class="shape o1" data-speed="0.16" data-depth="10"></span>
         <span class="shape o2" data-speed="-0.2" data-depth="26"></span>
         <h1>LMS PAI Kelas 8</h1>
-        <p>Masuk untuk membuka Dashboard belajar, membaca materi dari Bab 1, mengerjakan ulangan harian (KKM ${KKM}), dan meraih Podium Juara.</p>
+        <p>Masuk untuk membuka Dashboard belajar, membaca materi dari Bab 1, mengerjakan 40 soal HOTS ulangan harian (KKM ${KKM}), dan meraih Podium Juara.</p>
         <div class="flow-bar">
           <span class="flow-step active">1. Login Siswa</span>
           <span class="flow-step">2. Dashboard &amp; Podium</span>
@@ -535,8 +578,8 @@ function layarLoginIndex(){
         <p style="margin-top:6px;font-size:.9rem">Selesaikan bacaan materi tiap bab untuk mengklaim <b>+${XP.MATERI} XP</b> dan membuka akses Ulangan Harian.</p>
       </div>
       <div class="tile cyan s4">
-        <h3>2. Latihan Soal</h3>
-        <p style="margin-top:6px;font-size:.9rem">Gunakan menu Latihan Soal untuk berlatih mandiri sebelum ujian (khusus latihan, tanpa penambahan XP).</p>
+        <h3>2. Latihan Soal HOTS</h3>
+        <p style="margin-top:6px;font-size:.9rem">Berlatih mengerjakan 40 soal bervariasi (PG, PG Kompleks, Benar/Salah, Setuju/Tidak Setuju) tanpa XP.</p>
       </div>
       <div class="tile sun s4">
         <h3>3. Ulangan &amp; Podium</h3>
@@ -571,7 +614,6 @@ function tentukanLangkahBerikutnya(sid){
   const mObj = data.materi[sid] || {};
   const babTerbuka = BAB.filter(b => !cekStatusBab(b.id).terkunci);
 
-  // 1. Cek ulangan yang perlu remidi (< 75 dan masih ada sisa remidi) pada bab yang terbuka & sudah dibaca
   const babRemidi = babTerbuka.find(b => {
     const ev = evaluasiUlanganBab(sid, b.id, kunciSiswaCache);
     return ev.ada && ev.bisaRemidi;
@@ -584,13 +626,12 @@ function tentukanLangkahBerikutnya(sid){
       jenis: "remidi",
       label: `Nilai di bawah KKM ${KKM}`,
       judul: `Remidi Ulangan Bab ${idx + 1} (Ke-${ev.remidiKe + 1}/${MAX_REMIDI})`,
-      deskripsi: `${babRemidi.judul} — Nilaimu belum mencapai ${KKM}. Kerjakan remidi sekarang (sisa ${ev.sisaRemidi}x kesempatan).`,
+      deskripsi: `${babRemidi.judul} — Nilaimu (${ev.skor}) belum mencapai ${KKM}. Kerjakan remidi sekarang (sisa ${ev.sisaRemidi}x kesempatan).`,
       ctaUtama: { href: sudahBaca ? `#ulangan/${babRemidi.id}` : `#materi/${babRemidi.id}`, teks: sudahBaca ? `Kerjakan Remidi Bab ${idx + 1}` : `Baca Materi Bab ${idx + 1} Dulu` },
       ctaKedua: { href: `#materi/${babRemidi.id}`, teks: `Ulas Materi Bab ${idx + 1}` }
     };
   }
 
-  // 2. Cek bab yang sudah selesai dibaca tapi ulangan hariannya belum dikerjakan
   const babBelumUlangan = babTerbuka.find(b => mObj[b.id]?.selesai && !data.nilai[sid]?.[b.id]);
   if (babBelumUlangan) {
     const idx = BAB.indexOf(babBelumUlangan);
@@ -604,7 +645,6 @@ function tentukanLangkahBerikutnya(sid){
     };
   }
 
-  // 3. Wajib membaca materi terlebih dahulu untuk bab terbuka yang belum dibaca
   const babBelumBaca = babTerbuka.find(b => !mObj[b.id]?.selesai);
   if (babBelumBaca) {
     const idx = BAB.indexOf(babBelumBaca);
@@ -654,7 +694,7 @@ function beranda(){
         <h3>Aturan Sistem</h3>
         <p style="margin-top:8px;font-size:.88rem">• Materi: <b>+${XP.MATERI} XP</b> (wajib sebelum UH)</p>
         <p style="margin-top:4px;font-size:.88rem">• Ulangan: <b>+${XP.ULANGAN} XP</b> (KKM ${KKM}, remidi ${MAX_REMIDI}x)</p>
-        <p style="margin-top:4px;font-size:.88rem">• Latihan: <b>0 XP</b> (khusus latihan)</p>
+        <p style="margin-top:4px;font-size:.88rem">• Latihan: <b>0 XP</b> (khusus latihan HOTS)</p>
         <p style="margin-top:4px;font-size:.88rem">• Podium: <b>40% XP + 60% Nilai UH</b></p>
       </div>
       ${blokPodiumJuara()}
@@ -710,10 +750,8 @@ function beranda(){
         </div>
       </div>
 
-      <!-- Podium Juara di Beranda Dashboard -->
       ${blokPodiumJuara()}
 
-      <!-- Rekap Progres Materi & Nilai Ulangan Harian (KKM 75) Simple Icon Saja -->
       <div class="tile s12">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
           <h3>Rekap Progres Materi &amp; Nilai Ulangan Harian (KKM ${KKM})</h3>
@@ -789,7 +827,7 @@ function beranda(){
       <a class="tile short s4 cyan" href="#latihan">
         <span class="badge">${ikon("latihan")}</span>
         <h3>Latihan Soal (${xp.jmlLatihan}/${BAB.length})</h3>
-        <small>Khusus latihan mandiri (tanpa XP)</small>
+        <small>Khusus latihan mandiri HOTS (tanpa XP)</small>
       </a>
     </div>
   </main>`;
@@ -867,7 +905,7 @@ function materi(id){
           <p style="margin-top:6px;opacity:.9">Klik tombol di bawah untuk mengklaim <b>+${XP.MATERI} XP</b> dan membuka akses <b>Ulangan Harian Bab ${i+1}</b> (KKM ${KKM}).</p>
           <p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">
             <button class="btn" data-act="selesai-materi" data-bab="${b.id}">Selesai Membaca (+${XP.MATERI} XP) &amp; Lanjut Ulangan Harian →</button>
-            <a class="btn tonal" href="#latihan/${b.id}">Latihan Soal Dulu</a>
+            <a class="btn tonal" href="#latihan/${b.id}">Latihan Soal Dulu (${b.soal ? b.soal.length + " Soal" : "Latihan"})</a>
           </p>
         ` : `
           <h3>Materi Bab ${i+1} sudah selesai dibaca (+${XP.MATERI} XP)</h3>
@@ -907,7 +945,7 @@ async function muatAyat(el){
   box.innerHTML = `<p class="arab" lang="ar" dir="rtl">${esc(t.arab)}</p><p class="arti"><b>Artinya:</b> ${esc(t.arti)}</p>`;
 }
 
-/* ---------- Masuk siswa, ulangan, latihan ---------- */
+/* ---------- Masuk siswa, ulangan, & latihan (40 Soal HOTS Multi-Tipe) ---------- */
 function formSiswa(){
   return `<div class="bento"><form class="card s7" id="f-siswa"><h3>Masuk siswa</h3>
   <div class="fields"><div><label for="kls">Kelas</label><input id="kls" required placeholder="8A"></div>
@@ -915,6 +953,27 @@ function formSiswa(){
   <label for="nm">Nama lengkap</label><input id="nm" required autocomplete="off">
   <p style="margin-top:18px"><button class="btn">Masuk</button></p></form>
   <div class="tile sky s5"><h3>Tidak bisa masuk?</h3><p style="margin-top:8px">Tulis nama sesuai daftar hadir. Periksa kelas dan nomor absen. Jika masih gagal, hubungi guru PAI.</p></div></div>`;
+}
+
+function renderOpsiSoal(item, namaInput, jawabanTersimpan, disabled){
+  const isPgk = item.tipe === "pgk";
+  const isBinary = item.tipe === "bs" || item.tipe === "sts";
+  const selectedArr = Array.isArray(jawabanTersimpan) ? jawabanTersimpan.map(Number) : [];
+  const selectedSingle = !isPgk && jawabanTersimpan !== undefined && jawabanTersimpan !== null ? Number(jawabanTersimpan) : -1;
+
+  return item.o.map((o, i) => {
+    const checked = isPgk ? selectedArr.includes(i) : selectedSingle === i;
+    const badgeLabel = isBinary ? (i === 0 ? "✓" : "✕") : HURUF[i];
+    return `<label class="opt" style="${isPgk ? "padding-left:14px" : ""}">
+      <input type="${isPgk ? "checkbox" : "radio"}" name="${namaInput}" value="${i}" ${disabled ? "disabled" : ""} ${checked ? "checked" : ""}>
+      <b>${badgeLabel}</b>
+      <span>${esc(o)}</span>
+    </label>`;
+  }).join("");
+}
+
+function formatTeksSoal(teks){
+  return esc(teks).replace(/\n/g, "<br>");
 }
 
 function soal(jenis, id){
@@ -928,9 +987,9 @@ function soal(jenis, id){
   const hasil = data[jenis === "ulangan" ? "nilai" : "latihan"][user.id] || {};
   const info = jenis === "ulangan"
     ? `Wajib baca materi dulu (+${XP.MATERI} XP). KKM minimal ${KKM} (remidi maksimal ${MAX_REMIDI}x). Dilarang keluar tab (3x = terkunci).`
-    : `Boleh diulang kapan saja untuk berlatih sebelum ulangan (khusus latihan, tidak menambah XP).`;
+    : `Boleh diulang kapan saja untuk berlatih HOTS sebelum ulangan (khusus latihan, tidak menambah XP).`;
 
-  const dipilih = BAB.find(b => b.id === id) || BAB[0], s = dipilih[jenis], h = hasil[dipilih.id], i0 = BAB.indexOf(dipilih);
+  const dipilih = BAB.find(b => b.id === id) || BAB[0], h = hasil[dipilih.id], i0 = BAB.indexOf(dipilih);
   const stBab = cekStatusBab(dipilih.id);
   const sudahBacaMateri = !!data.materi[user.id]?.[dipilih.id]?.selesai;
 
@@ -950,7 +1009,6 @@ function soal(jenis, id){
     </div>`;
   }
 
-  // Wajib membaca materi terlebih dahulu sebelum mengerjakan Ulangan Harian
   if (jenis === "ulangan" && !sudahBacaMateri) {
     return `<h2>${judul}</h2><p class="sub">${info}</p>
     <div class="bento" style="align-items:start">
@@ -966,6 +1024,199 @@ function soal(jenis, id){
     </div>`;
   }
 
+  /* ---- MODE BANK SOAL 40 SOAL HOTS (Jika bab memiliki array `soal`) ---- */
+  if (Array.isArray(dipilih.soal) && dipilih.soal.length > 0) {
+    const bank = dipilih.soal;
+    const totalSoal = bank.length;
+
+    if (jenis === "ulangan") {
+      const ev = evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache);
+      const terkunci = ev.ada && !ev.bisaRemidi;
+      const sedangRemidi = ev.ada && ev.bisaRemidi;
+      const lanjut = BAB[i0+1];
+      const jmlKeluar = Number(data.pelanggaran[user.id]?.jumlah || 0);
+
+      draftUlangan[dipilih.id] ??= {};
+      const mapAns = draftUlangan[dipilih.id];
+      const curIdx = Math.min(totalSoal - 1, Math.max(0, Number(idxUlangan[dipilih.id] || 0)));
+      const item = bank[curIdx];
+
+      const terjawabCount = bank.filter((it, idx) => {
+        const v = mapAns[idx];
+        return it.tipe === "pgk" ? (Array.isArray(v) && v.length > 0) : (v !== undefined && v !== null);
+      }).length;
+
+      const barPengawas = !terkunci
+        ? `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--ice);margin-bottom:12px;font-size:.82rem;font-weight:700;color:var(--strong)">
+            <span id="wakelock-info">☀️ Menjaga layar tetap menyala...</span>
+            <span style="color:${jmlKeluar > 0 ? "var(--red)" : "var(--strong)"}">🛡 Pengawas Tab: ${jmlKeluar}/${MAX_KELUAR_TAB} pelanggaran</span>
+          </div>`
+        : "";
+
+      let blokUmpan = "";
+      if (ev.ada) {
+        if (ev.lulus) {
+          blokUmpan = `<div class="result">🎉 Tuntas! Nilai Ulangan Harian: <b>${ev.skor}</b> (${h.benar ?? "-"} / ${h.total ?? totalSoal} benar • KKM ${KKM}${ev.remidiKe > 0 ? ` • Lulus pada Remidi ke-${ev.remidiKe}` : ""}).</div>`;
+        } else if (ev.bisaRemidi) {
+          blokUmpan = `<div class="result bad">⚠️ Nilai kamu <b>${ev.skor}</b> (${h.benar ?? "-"} / ${h.total ?? totalSoal} benar • di bawah KKM ${KKM}). Silakan kerjakan <b>Remidi ke-${ev.remidiKe + 1} dari ${MAX_REMIDI}</b> (sisa kesempatan: ${ev.sisaRemidi}x).</div>`;
+        } else {
+          blokUmpan = `<div class="result bad">Nilai Ulangan Harian: <b>${ev.skor}</b> (${h.benar ?? "-"} / ${h.total ?? totalSoal} benar). Kesempatan remidi (${MAX_REMIDI}/${MAX_REMIDI}) telah habis.</div>`;
+        }
+      }
+
+      const navGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px">
+        ${bank.map((it, idx) => {
+          const v = mapAns[idx];
+          const filled = it.tipe === "pgk" ? (Array.isArray(v) && v.length > 0) : (v !== undefined && v !== null);
+          const active = idx === curIdx;
+          const bg = active ? "var(--blue)" : (filled ? "var(--cyan)" : "var(--ice)");
+          const fg = active ? "#fff" : (filled ? "#06284d" : "var(--strong)");
+          return `<button type="button" data-act="nav-soal" data-jenis="ulangan" data-bab="${dipilih.id}" data-idx="${idx}" style="font:700 .78rem var(--head);padding:7px 0;border:0;border-radius:10px;background:${bg};color:${fg};cursor:pointer">${idx + 1}</button>`;
+        }).join("")}
+      </div>`;
+
+      const labelTombolKirim = sedangRemidi
+        ? `Kirim Jawaban Remidi ke-${ev.remidiKe + 1}/${MAX_REMIDI} (${terjawabCount}/${totalSoal})`
+        : `Kirim Semua Jawaban (${terjawabCount}/${totalSoal} Soal • +${XP.ULANGAN} XP)`;
+
+      return `<h2>${judul}</h2><p class="sub">${info}</p>
+      <div class="bento" style="align-items:start">
+        <div class="tile s4">
+          <h3>Pilih bab</h3>
+          <div class="picker">${BAB.map((b,i) => {
+            const lk = cekStatusBab(b.id).terkunci || (!data.materi[user.id]?.[b.id]?.selesai && !hasil[b.id]);
+            return `<button class="pick ${hasil[b.id]?"done":""}" aria-pressed="${b===dipilih}" data-act="pilih" data-jenis="ulangan" data-bab="${b.id}">${i+1}<small>${lk ? "🔒" : (hasil[b.id] ? "✓" : "")}</small></button>`;
+          }).join("")}</div>
+          ${!terkunci ? `<div style="margin-top:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3>Navigasi Soal</h3>
+              <span class="xp-tag">${terjawabCount}/${totalSoal}</span>
+            </div>
+            ${navGrid}
+          </div>` : ""}
+        </div>
+
+        <form class="card s8" id="f-soal-bank" data-jenis="ulangan" data-bab="${dipilih.id}">
+          ${barPengawas}
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+            <p class="muted">Bab ${i0+1}. ${esc(dipilih.judul)}</p>
+            <span class="xp-tag">KKM ${KKM} • ${totalSoal} Soal HOTS • +${XP.ULANGAN} XP</span>
+          </div>
+          ${blokUmpan}
+          ${!terkunci ? `
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <span style="font-weight:800;color:var(--link)">Soal No. ${curIdx + 1} dari ${totalSoal}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="xp-tag">${esc(LABEL_TIPE[item.tipe] || "Pilihan Ganda")}</span>
+                  <span class="xp-tag" style="background:${item.level==="Hard"?"var(--bad-bg)":"var(--warn-bg)"};color:${item.level==="Hard"?"var(--bad-ink)":"var(--warn-ink)"}">HOTS • ${esc(item.level || "Middle")}</span>
+                </div>
+              </div>
+              <h3 class="q" style="font-size:1.08rem;line-height:1.65">${formatTeksSoal(item.q)}</h3>
+              <div data-soal-box data-jenis="ulangan" data-bab="${dipilih.id}" data-idx="${curIdx}" data-tipe="${item.tipe}">
+                ${renderOpsiSoal(item, `u_${curIdx}`, mapAns[curIdx], false)}
+              </div>
+              <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+                <button type="button" class="btn tonal small" data-act="nav-soal" data-jenis="ulangan" data-bab="${dipilih.id}" data-idx="${curIdx - 1}" ${curIdx === 0 ? "disabled" : ""}>← Sebelumnya</button>
+                <button type="button" class="btn tonal small" data-act="nav-soal" data-jenis="ulangan" data-bab="${dipilih.id}" data-idx="${curIdx + 1}" ${curIdx === totalSoal - 1 ? "disabled" : ""}>Selanjutnya →</button>
+              </div>
+            </div>
+            <p style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px">
+              <button class="btn">${labelTombolKirim}</button>
+            </p>
+          ` : `
+            <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">
+              ${lanjut ? `<a class="btn" href="#materi/${lanjut.id}">Lanjut Materi Bab ${i0+2} →</a>` : `<a class="btn" href="#beranda">Kembali ke Dashboard</a>`}
+            </p>
+          `}
+        </form>
+      </div>`;
+    } else {
+      /* ---- LATIHAN SOAL 40 SOAL HOTS (Tanpa XP, Langsung Pembahasan) ---- */
+      draftLatihan[dipilih.id] ??= {};
+      const mapLat = draftLatihan[dipilih.id];
+      const curIdx = Math.min(totalSoal - 1, Math.max(0, Number(idxLatihan[dipilih.id] || 0)));
+      const item = bank[curIdx];
+      const stItem = mapLat[curIdx] || { ans: item.tipe === "pgk" ? [] : undefined, checked: false };
+      const sudahDicekCount = Object.values(mapLat).filter(x => x?.checked).length;
+
+      const navGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px">
+        ${bank.map((it, idx) => {
+          const st = mapLat[idx];
+          const active = idx === curIdx;
+          let bg = "var(--ice)", fg = "var(--strong)";
+          if (active) { bg = "var(--blue)"; fg = "#fff"; }
+          else if (st?.checked) {
+            const ok = cekJawabanItem(it, st.ans);
+            bg = ok ? "var(--ok-bg)" : "var(--bad-bg)";
+            fg = ok ? "var(--ok-ink)" : "var(--bad-ink)";
+          }
+          return `<button type="button" data-act="nav-soal" data-jenis="latihan" data-bab="${dipilih.id}" data-idx="${idx}" style="font:700 .78rem var(--head);padding:7px 0;border:0;border-radius:10px;background:${bg};color:${fg};cursor:pointer">${idx + 1}</button>`;
+        }).join("")}
+      </div>`;
+
+      let umpanLatihan = "";
+      if (stItem.checked) {
+        const benar = cekJawabanItem(item, stItem.ans);
+        const kunciTeks = Array.isArray(item.k)
+          ? item.k.map(idx => `${HURUF[idx]}. ${item.o[idx]}`).join("; ")
+          : `${item.tipe === "bs" || item.tipe === "sts" ? "" : HURUF[item.k] + ". "}${item.o[item.k]}`;
+        umpanLatihan = `<div class="result ${benar ? "" : "bad"}">
+          <div><b>${benar ? "✅ Jawaban Tepat!" : "❌ Belum Tepat."}</b> Kunci jawaban: <b>${esc(kunciTeks)}</b></div>
+          ${item.pembahasan ? `<p style="margin-top:6px;font-weight:500;font-size:.9rem"><b>Pembahasan:</b> ${esc(item.pembahasan)}</p>` : ""}
+        </div>`;
+      }
+
+      return `<h2>${judul}</h2><p class="sub">${info}</p>
+      <div class="bento" style="align-items:start">
+        <div class="tile s4">
+          <h3>Pilih bab</h3>
+          <div class="picker">${BAB.map((b,i) => `<button class="pick ${hasil[b.id]?"done":""}" aria-pressed="${b===dipilih}" data-act="pilih" data-jenis="latihan" data-bab="${b.id}">${i+1}<small>${hasil[b.id] ? "✓" : ""}</small></button>`).join("")}</div>
+          <div style="margin-top:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3>Navigasi Latihan</h3>
+              <span class="xp-tag">${sudahDicekCount}/${totalSoal}</span>
+            </div>
+            ${navGrid}
+          </div>
+        </div>
+
+        <form class="card s8" id="f-soal-bank" data-jenis="latihan" data-bab="${dipilih.id}" data-idx="${curIdx}">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+            <p class="muted">Bab ${i0+1}. ${esc(dipilih.judul)}</p>
+            <span class="xp-tag">Latihan Mandiri (${totalSoal} Soal)</span>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+              <span style="font-weight:800;color:var(--link)">Soal Latihan No. ${curIdx + 1} dari ${totalSoal}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="xp-tag">${esc(LABEL_TIPE[item.tipe] || "Pilihan Ganda")}</span>
+                <span class="xp-tag" style="background:${item.level==="Hard"?"var(--bad-bg)":"var(--warn-bg)"};color:${item.level==="Hard"?"var(--bad-ink)":"var(--warn-ink)"}">HOTS • ${esc(item.level || "Middle")}</span>
+              </div>
+            </div>
+            <h3 class="q" style="font-size:1.08rem;line-height:1.65">${formatTeksSoal(item.q)}</h3>
+            <div data-soal-box data-jenis="latihan" data-bab="${dipilih.id}" data-idx="${curIdx}" data-tipe="${item.tipe}">
+              ${renderOpsiSoal(item, `l_${curIdx}`, stItem.ans, false)}
+            </div>
+            <div id="umpan">${umpanLatihan}</div>
+            <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn">Periksa Jawaban</button>
+                <a class="btn tonal" href="#ulangan/${dipilih.id}">Lanjut Ulangan Harian →</a>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn outline small" data-act="nav-soal" data-jenis="latihan" data-bab="${dipilih.id}" data-idx="${curIdx - 1}" ${curIdx === 0 ? "disabled" : ""}>← Sebelumnya</button>
+                <button type="button" class="btn outline small" data-act="nav-soal" data-jenis="latihan" data-bab="${dipilih.id}" data-idx="${curIdx + 1}" ${curIdx === totalSoal - 1 ? "disabled" : ""}>Selanjutnya →</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>`;
+    }
+  }
+
+  /* ---- FALLBACK BAB 2–10 (Format Lama 1 Soal hingga diperbarui) ---- */
+  const s = dipilih[jenis];
   const ev = jenis === "ulangan" ? evaluasiUlanganBab(user.id, dipilih.id, kunciSiswaCache) : null;
   const terkunci = jenis === "ulangan" && ev.ada && !ev.bisaRemidi;
   const sedangRemidi = jenis === "ulangan" && ev.ada && ev.bisaRemidi;
@@ -984,17 +1235,13 @@ function soal(jenis, id){
     if (ev.skor === null) {
       blokUmpan = `<div class="result">Jawaban terkirim ${waktu(h.waktu)} (+${XP.ULANGAN} XP). Nilai muncul setelah guru memasang kunci.</div>`;
     } else if (ev.lulus) {
-      blokUmpan = `<div class="result">🎉 Tuntas! Nilai Ulangan Harian: <b>${ev.skor}</b> (KKM ${KKM}${ev.remidiKe > 0 ? ` • Lulus pada Remidi ke-${ev.remidiKe}` : ""}).</div>`;
+      blokUmpan = `<div class="result">🎉 Tuntas! Nilai Ulangan Harian: <b>${ev.skor}</b> (KKM ${KKM}).</div>`;
     } else if (ev.bisaRemidi) {
-      blokUmpan = `<div class="result bad">⚠️ Nilai kamu <b>${ev.skor}</b> (di bawah KKM ${KKM}). Silakan kerjakan <b>Remidi ke-${ev.remidiKe + 1} dari ${MAX_REMIDI}</b> (sisa kesempatan: ${ev.sisaRemidi}x).</div>`;
+      blokUmpan = `<div class="result bad">⚠️ Nilai kamu <b>${ev.skor}</b> (di bawah KKM ${KKM}). Kerjakan <b>Remidi ke-${ev.remidiKe + 1}/${MAX_REMIDI}</b>.</div>`;
     } else {
-      blokUmpan = `<div class="result bad">Nilai Ulangan Harian: <b>${ev.skor}</b>. Kesempatan remidi (${MAX_REMIDI}/${MAX_REMIDI}) telah habis.</div>`;
+      blokUmpan = `<div class="result bad">Nilai Ulangan Harian: <b>${ev.skor}</b>. Kesempatan remidi habis.</div>`;
     }
   }
-
-  const labelTombolKirim = sedangRemidi
-    ? `Kirim Jawaban Remidi ke-${ev.remidiKe + 1}/${MAX_REMIDI}`
-    : `Kirim Jawaban (+${XP.ULANGAN} XP)`;
 
   return `<h2>${judul}</h2><p class="sub">${info}</p>
   <div class="bento" style="align-items:start">
@@ -1009,7 +1256,7 @@ function soal(jenis, id){
   ${s.o.map((o,i) => `<label class="opt"><input type="radio" name="j" value="${i}" required ${terkunci ? "disabled" : ""} ${terkunci && h.jawaban===i ? "checked" : ""}><b>${HURUF[i]}</b><span>${esc(o)}</span></label>`).join("")}
   <div id="umpan">${blokUmpan}</div>
   <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">
-    ${terkunci ? "" : `<button class="btn">${labelTombolKirim}</button>`}
+    ${terkunci ? "" : `<button class="btn">${sedangRemidi ? `Kirim Remidi ke-${ev.remidiKe + 1}/${MAX_REMIDI}` : `Kirim Jawaban (+${XP.ULANGAN} XP)`}</button>`}
     ${lanjut ? `<a class="btn tonal" href="#${jenis === "ulangan" ? "materi" : "latihan"}/${lanjut.id}">${jenis === "ulangan" ? `Lanjut Materi Bab ${i0+2} →` : `Latihan Bab ${i0+2}`}</a>` : `<a class="btn tonal" href="#beranda">Kembali ke Dashboard</a>`}
   </p></form></div>`;
 }
@@ -1066,11 +1313,8 @@ function downloadCSV(sep = ";"){
     const xp = hitungXP(id);
     const nilaiUH = babNo => {
       const bid = "b" + babNo;
-      const h = data.nilai[id]?.[bid];
-      if (!h) return "";
-      const k = data.kunci[bid];
-      if (k === undefined || k === null) return "";
-      return h.jawaban === k ? 100 : 0;
+      const ev = evaluasiUlanganBab(id, bid, data.kunci);
+      return (!ev.ada || ev.skor === null) ? "" : ev.skor;
     };
 
     const fAvgSem1  = `=IFERROR(AVERAGE(F${r}:J${r})${argSep}0)`;
@@ -1146,6 +1390,7 @@ function lamanGuru(){
       id: bid,
       no: idx + 1,
       judul: b?.judul || `Materi Bab ${idx + 1}`,
+      hasBank: Array.isArray(b?.soal) && b.soal.length > 0,
       opsi: b?.ulangan?.o || ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"]
     };
   });
@@ -1211,8 +1456,11 @@ function lamanGuru(){
     <textarea id="massal" rows="6" required placeholder="8A;1;Ahmad Fauzi&#10;8A;2;Aisyah Putri"></textarea>
     <p style="margin-top:12px"><button class="btn">Simpan daftar</button></p></form>` : ""}
   ${guruTab === "atur" ? `
-  <form class="card" id="f-kunci"><h3>Kunci jawaban ulangan (Bab 1–10)</h3><p class="muted">Disimpan di database, tidak ditulis di file aplikasi.</p>
-    <div class="fields">${daftarBabKunci.map(b => `<div><label for="k-${b.id}">Bab ${b.no}</label><select id="k-${b.id}" name="${b.id}"><option value="">Belum dipasang</option>${HURUF.map((h,j)=>`<option value="${j}" ${data.kunci[b.id]===j?"selected":""}>${h}. ${esc(b.opsi[j])}</option>`).join("")}</select></div>`).join("")}</div>
+  <form class="card" id="f-kunci"><h3>Kunci jawaban ulangan (Bab 1–10)</h3><p class="muted">Bab yang sudah menggunakan Bank 40 Soal HOTS dikoreksi otomatis oleh sistem. Bab lainnya menggunakan kunci pilihan di bawah.</p>
+    <div class="fields">${daftarBabKunci.map(b => b.hasBank
+      ? `<div><label>Bab ${b.no}</label><input disabled value="Otomatis (40 Soal HOTS)"></div>`
+      : `<div><label for="k-${b.id}">Bab ${b.no}</label><select id="k-${b.id}" name="${b.id}"><option value="">Belum dipasang</option>${["A","B","C","D"].map((h,j)=>`<option value="${j}" ${data.kunci[b.id]===j?"selected":""}>${h}. ${esc(b.opsi[j])}</option>`).join("")}</select></div>`
+    ).join("")}</div>
     <button class="btn">Simpan kunci</button></form>
   <div class="card"><h3>Cadangan ke Google Spreadsheet</h3>
     <p class="muted">Data dibaca dari Firebase, lalu ditulis ke Spreadsheet lewat Apps Script.</p>
@@ -1272,12 +1520,11 @@ function guruBody(){
       const dinilai = [];
       const sel = Array.from({length: jmlBabKolom}, (_, idx) => {
         const bid = "b" + (idx + 1);
-        const h = data.nilai[id]?.[bid];
-        if (!h) return "-";
-        const k = data.kunci[bid], v = k === undefined ? null : (h.jawaban === k ? 100 : 0);
-        if (v !== null) dinilai.push(v);
-        const remidiTag = (h.percobaan && h.percobaan > 1) ? ` (R${h.percobaan - 1})` : "";
-        return `<button class="btn small outline" data-act="ulang" data-id="${esc(id)}" data-bab="${bid}">${v ?? "?"}${remidiTag}</button>`;
+        const ev = evaluasiUlanganBab(id, bid, data.kunci);
+        if (!ev.ada) return "-";
+        if (ev.skor !== null) dinilai.push(ev.skor);
+        const remidiTag = (ev.percobaan && ev.percobaan > 1) ? ` (R${ev.percobaan - 1})` : "";
+        return `<button class="btn small outline" data-act="ulang" data-id="${esc(id)}" data-bab="${bid}">${ev.skor ?? "?"}${remidiTag}</button>`;
       });
       return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${BAB.length}`, `<b>${xp.total} XP</b>`, ...sel, dinilai.length ? Math.round(dinilai.reduce((a,b)=>a+b,0)/dinilai.length) : "-"];
     });
@@ -1316,8 +1563,8 @@ async function backup(){
     const xp = hitungXP(id);
     sheets.Siswa.push([id, s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${BAB.length}`, xp.total]);
     const uh = n => {
-      const bid = "b" + n, h = data.nilai[id]?.[bid], k = data.kunci[bid];
-      return (!h || k === undefined || k === null) ? "" : (h.jawaban === k ? 100 : 0);
+      const bid = "b" + n, ev = evaluasiUlanganBab(id, bid, data.kunci);
+      return (!ev.ada || ev.skor === null) ? "" : ev.skor;
     };
     const r = rowIdx++;
     sheets.Rekap_Nilai.push([
@@ -1334,8 +1581,9 @@ async function backup(){
     if (o && h?.selesai) sheets.Materi.push([`${id}_${bab}`, ...o, Number(bab.replace("b","")), XP.MATERI, iso(h.waktu)]);
   }
   for (const id in data.nilai) for (const bab in data.nilai[id]) {
-    const o = orang(id), h = data.nilai[id][bab], k = data.kunci[bab];
-    if (o) sheets.Ulangan.push([`${id}_${bab}_${h.waktu}`, ...o, Number(bab.replace("b","")), HURUF[h.jawaban], k === undefined ? "" : (h.jawaban===k?100:0), iso(h.waktu)]);
+    const o = orang(id), h = data.nilai[id][bab], ev = evaluasiUlanganBab(id, bab, data.kunci);
+    const ketJwb = typeof h.skor === "number" ? `${h.benar ?? "-"}/${h.total ?? "-"} benar` : HURUF[h.jawaban];
+    if (o) sheets.Ulangan.push([`${id}_${bab}_${h.waktu}`, ...o, Number(bab.replace("b","")), ketJwb, ev.skor ?? "", iso(h.waktu)]);
   }
   for (const id in data.latihan) for (const bab in data.latihan[id]) {
     const o = orang(id), h = data.latihan[id][bab];
@@ -1392,6 +1640,84 @@ document.addEventListener("submit", async e => {
       await store.update(upd);
       snack("Pengaturan akses & jadwal materi berhasil disimpan.");
       render();
+    } else if (f.id === "f-soal-bank") {
+      const {jenis, bab} = f.dataset;
+      const babObj = BAB.find(b => b.id === bab);
+      if (!babObj?.soal) return;
+
+      if (jenis === "ulangan") {
+        if (isSiswaTerkunciPelanggaran(user.id)) return snack("Akses ulangan kamu terkunci.");
+        if (cekStatusBab(bab).terkunci) return snack("Bab ini sedang dikunci oleh guru.");
+        if (!data.materi[user.id]?.[bab]?.selesai) return snack("Wajib baca materi bab ini terlebih dahulu!");
+
+        const mapAns = draftUlangan[bab] || {};
+        const belumIdx = babObj.soal.findIndex((it, idx) => {
+          const v = mapAns[idx];
+          return it.tipe === "pgk" ? (!Array.isArray(v) || v.length === 0) : (v === undefined || v === null);
+        });
+        if (belumIdx !== -1) {
+          idxUlangan[bab] = belumIdx;
+          render();
+          return snack(`Soal No. ${belumIdx + 1} belum dijawab. Lengkapi semua ${babObj.soal.length} soal terlebih dahulu.`);
+        }
+
+        const prev = data.nilai[user.id]?.[bab];
+        const nextPercobaan = prev ? Number(prev.percobaan || 1) + 1 : 1;
+        if (nextPercobaan > MAX_REMIDI + 1) return snack("Kesempatan remidi sudah habis.");
+
+        const labelKonfirmasi = nextPercobaan === 1
+          ? `Kirim semua ${babObj.soal.length} jawaban Ulangan Harian sekarang?`
+          : `Kirim semua ${babObj.soal.length} jawaban Remidi ke-${nextPercobaan - 1}?`;
+
+        isAlertOpen = true;
+        const ok = confirm(labelKonfirmasi);
+        isAlertOpen = false;
+        if (!ok) return;
+
+        const hasilSkor = hitungSkorBankSoal(babObj, mapAns);
+        const record = {
+          skor: hasilSkor.skor,
+          benar: hasilSkor.benar,
+          total: hasilSkor.total,
+          percobaan: nextPercobaan,
+          waktu: store.now()
+        };
+        data.nilai[user.id] = { ...(data.nilai[user.id] || {}), [bab]: { ...record, waktu: Date.now() } };
+        const kl = hitungDataKlasemen(user.id, kunciSiswaCache);
+
+        await store.update({
+          [`nilai/${user.id}/${bab}`]: record,
+          [`klasemen/${user.id}`]: kl
+        });
+
+        delete draftUlangan[bab];
+        delete idxUlangan[bab];
+
+        if (hasilSkor.skor >= KKM) {
+          snack(`Selamat! Nilaimu ${hasilSkor.skor} (Tuntas KKM ${KKM}) +${XP.ULANGAN} XP.`);
+        } else if (nextPercobaan <= MAX_REMIDI) {
+          snack(`Nilai ${hasilSkor.skor} (belum KKM ${KKM}). Kamu masih punya ${MAX_REMIDI - (nextPercobaan - 1)}x kesempatan remidi.`);
+        } else {
+          snack(`Nilai akhir ${hasilSkor.skor}. Kesempatan remidi telah habis.`);
+        }
+        render();
+      } else {
+        const curIdx = Number(f.dataset.idx || 0);
+        const item = babObj.soal[curIdx];
+        draftLatihan[bab] ??= {};
+        const stItem = draftLatihan[bab][curIdx];
+        const hasVal = item.tipe === "pgk"
+          ? (Array.isArray(stItem?.ans) && stItem.ans.length > 0)
+          : (stItem?.ans !== undefined && stItem?.ans !== null);
+        if (!hasVal) return snack("Pilih jawaban terlebih dahulu sebelum memeriksa.");
+
+        stItem.checked = true;
+        const benar = cekJawabanItem(item, stItem.ans);
+        const sudahPernahBenar = !!data.latihan[user.id]?.[bab]?.benar;
+        const n = (data.latihan[user.id]?.[bab]?.percobaan || 0) + 1;
+        await store.update({[`latihan/${user.id}/${bab}`]: {percobaan: n, benar: benar || sudahPernahBenar, waktu: store.now()}});
+        render();
+      }
     } else if (f.id === "f-soal") {
       const {jenis, bab} = f.dataset, j = Number(new FormData(f).get("j"));
       if (jenis === "ulangan") {
@@ -1403,12 +1729,8 @@ document.addEventListener("submit", async e => {
         const nextPercobaan = prev ? Number(prev.percobaan || 1) + 1 : 1;
         if (nextPercobaan > MAX_REMIDI + 1) return snack("Kesempatan remidi sudah habis.");
 
-        const labelKonfirmasi = nextPercobaan === 1
-          ? `Kirim jawaban ${HURUF[j]}?`
-          : `Kirim jawaban Remidi ke-${nextPercobaan - 1} (${HURUF[j]})?`;
-
         isAlertOpen = true;
-        const ok = confirm(labelKonfirmasi);
+        const ok = confirm(nextPercobaan === 1 ? `Kirim jawaban ${HURUF[j]}?` : `Kirim jawaban Remidi ke-${nextPercobaan - 1} (${HURUF[j]})?`);
         isAlertOpen = false;
         if (!ok) return;
 
@@ -1416,14 +1738,6 @@ document.addEventListener("submit", async e => {
           [`nilai/${user.id}/${bab}`]: { jawaban: j, percobaan: nextPercobaan, waktu: store.now() }
         });
         await muatKunciSiswa();
-        const ev = evaluasiUlanganBab(user.id, bab, kunciSiswaCache);
-        if (ev.lulus) {
-          snack(`Selamat! Nilaimu ${ev.skor} (Tuntas KKM ${KKM}) +${XP.ULANGAN} XP.`);
-        } else if (ev.bisaRemidi) {
-          snack(`Nilai ${ev.skor} (belum KKM ${KKM}). Kamu masih punya ${ev.sisaRemidi}x kesempatan remidi.`);
-        } else {
-          snack(`Jawaban terkirim! +${XP.ULANGAN} XP ditambahkan.`);
-        }
         render();
       } else {
         const s = BAB.find(b => b.id === bab).latihan, benar = j === s.k;
@@ -1446,13 +1760,19 @@ document.addEventListener("click", async e => {
     r.appendChild(s); setTimeout(() => s.remove(), 600);
   }
   if (!b) return;
-  const {act, id, bab, tab, jenis, mode} = b.dataset;
+  const {act, id, bab, tab, jenis, mode, idx} = b.dataset;
   try {
     if (act === "keluar") {
       subs.forEach(f => f()); subs = [];
       if (user.role === "siswa") await store.offline();
       await store.logout(); user = null; autoBackup = false; clearTimeout(backupTimer); listen(); location.hash = "beranda"; render();
     } else if (act === "pilih") { location.hash = `${jenis}/${bab}`; }
+    else if (act === "nav-soal") {
+      const targetIdx = Number(idx);
+      if (jenis === "ulangan") idxUlangan[bab] = targetIdx;
+      else idxLatihan[bab] = targetIdx;
+      render();
+    }
     else if (act === "tab") { guruTab = tab; render(); }
     else if (act === "backup") backup();
     else if (act === "download-csv") downloadCSV(csvSep);
@@ -1505,6 +1825,26 @@ document.addEventListener("click", async e => {
 
 document.addEventListener("change", e => {
   const t = e.target;
+  const box = t.closest("[data-soal-box]");
+  if (box) {
+    const {jenis, bab, idx, tipe} = box.dataset;
+    const qIdx = Number(idx);
+    if (jenis === "ulangan") {
+      draftUlangan[bab] ??= {};
+      if (tipe === "pgk") {
+        draftUlangan[bab][qIdx] = [...box.querySelectorAll("input:checked")].map(el => Number(el.value));
+      } else {
+        draftUlangan[bab][qIdx] = Number(t.value);
+      }
+    } else {
+      draftLatihan[bab] ??= {};
+      const val = tipe === "pgk"
+        ? [...box.querySelectorAll("input:checked")].map(el => Number(el.value))
+        : Number(t.value);
+      draftLatihan[bab][qIdx] = { ans: val, checked: false };
+    }
+    return;
+  }
   if (t.id === "flt") { filterKelas = t.value; guruBody(); }
   if (t.id === "csv-sep") { csvSep = t.value; }
   if (t.id === "auto") { autoBackup = t.checked; if (autoBackup) backup(); else clearTimeout(backupTimer); }
