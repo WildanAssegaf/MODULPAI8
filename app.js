@@ -443,23 +443,13 @@ function generateLatihanDariMateri(selectedBabIds, jumlahDiminta, filterTipe = "
   return hasilAcak.slice(0, jumlah);
 }
 
-function pastikanSesiLatihan(){
+function siapkanConfigLatihan(){
   const semuaBab = getDaftarBab();
   const semuaIds = semuaBab.map(b => b.id);
   if (latihanConfig.babIds === null) {
     latihanConfig.babIds = semuaIds;
   } else {
     latihanConfig.babIds = latihanConfig.babIds.filter(id => semuaIds.includes(id));
-  }
-  if (!latihanSession.soal.length && semuaIds.length) {
-    const babAktif = latihanConfig.babIds.length ? latihanConfig.babIds : semuaIds;
-    latihanSession = {
-      soal: generateLatihanDariMateri(babAktif, latihanConfig.jumlah, latihanConfig.tipe),
-      jawaban: {},
-      dicek: {},
-      idx: 0,
-      selesaiSemua: false
-    };
   }
 }
 
@@ -1118,14 +1108,18 @@ function lamanLatihan(){
     return `<h2>Latihan Soal Acak</h2><div class="card"><p>Data materi pada <code>materi.js</code> belum terbaca. Pastikan file <code>materi.js</code> berada di folder yang sama dengan <code>index.html</code>.</p></div>`;
   }
 
-  pastikanSesiLatihan();
-  const daftarSoal = latihanSession.soal, totalSoal = daftarSoal.length;
-  const curIdx = Math.min(Math.max(0, totalSoal - 1), Math.max(0, Number(latihanSession.idx || 0)));
-  const item = daftarSoal[curIdx], ansCur = latihanSession.jawaban[curIdx], isCheckedCur = !!latihanSession.dicek[curIdx];
+  siapkanConfigLatihan();
+  const daftarSoal = latihanSession.soal;
+  const sudahGenerate = daftarSoal.length > 0;
+  const totalSoal = daftarSoal.length;
+  const curIdx = sudahGenerate ? Math.min(totalSoal - 1, Math.max(0, Number(latihanSession.idx || 0))) : 0;
+  const item = sudahGenerate ? daftarSoal[curIdx] : null;
+  const ansCur = sudahGenerate ? latihanSession.jawaban[curIdx] : undefined;
+  const isCheckedCur = sudahGenerate && !!latihanSession.dicek[curIdx];
 
-  const terjawabCount = daftarSoal.filter((it, idx) => { const v = latihanSession.jawaban[idx]; return it.tipe === "pgk" ? (Array.isArray(v) && v.length > 0) : (v !== undefined && v !== null); }).length;
-  const dicekCount = Object.keys(latihanSession.dicek).length;
-  const benarCount = daftarSoal.filter((it, idx) => latihanSession.dicek[idx] && cekJawabanItem(it, latihanSession.jawaban[idx])).length;
+  const terjawabCount = sudahGenerate ? daftarSoal.filter((it, idx) => { const v = latihanSession.jawaban[idx]; return it.tipe === "pgk" ? (Array.isArray(v) && v.length > 0) : (v !== undefined && v !== null); }).length : 0;
+  const dicekCount = sudahGenerate ? Object.keys(latihanSession.dicek).length : 0;
+  const benarCount = sudahGenerate ? daftarSoal.filter((it, idx) => latihanSession.dicek[idx] && cekJawabanItem(it, latihanSession.jawaban[idx])).length : 0;
   const skorAkhir = totalSoal ? Math.round((benarCount / totalSoal) * 100) : 0;
 
   let umpanLatihan = "";
@@ -1137,7 +1131,7 @@ function lamanLatihan(){
     umpanLatihan = `<div class="result ${benar ? "" : "bad"}"><div><b>${benar ? "✅ Jawaban Tepat!" : "❌ Belum Tepat."}</b> Kunci jawaban: <b>${esc(kunciTeks)}</b></div>${item.pembahasan ? `<p style="margin-top:6px;font-weight:500;font-size:.9rem"><b>Pembahasan:</b> ${esc(item.pembahasan)}</p>` : ""}</div>`;
   }
 
-  const navGrid = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px">${daftarSoal.map((it, idx) => {
+  const navGrid = sudahGenerate ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:10px">${daftarSoal.map((it, idx) => {
     const active = idx === curIdx, v = latihanSession.jawaban[idx];
     const filled = it.tipe === "pgk" ? (Array.isArray(v) && v.length > 0) : (v !== undefined && v !== null);
     let bg = "var(--ice)", fg = "var(--strong)";
@@ -1145,7 +1139,7 @@ function lamanLatihan(){
     else if (latihanSession.dicek[idx]) { const ok = cekJawabanItem(it, v); bg = ok ? "var(--ok-bg)" : "var(--bad-bg)"; fg = ok ? "var(--ok-ink)" : "var(--bad-ink)"; }
     else if (filled) { bg = "var(--cyan)"; fg = "#06284d"; }
     return `<button type="button" data-act="nav-latihan-acak" data-idx="${idx}" style="font:700 .78rem var(--head);padding:7px 0;border:0;border-radius:10px;background:${bg};color:${fg};cursor:pointer">${idx + 1}</button>`;
-  }).join("")}</div>`;
+  }).join("")}</div>` : "";
 
   return `<h2>Latihan Soal Acak (Berbasis Materi)</h2>
   <p class="sub">Generate soal latihan mandiri secara acak dari materi Bab 1–${semuaBab.length}. Jumlah soal bebas, urutan tidak baku, dan berbeda dari soal Ulangan Harian (tanpa XP).</p>
@@ -1165,26 +1159,29 @@ function lamanLatihan(){
         <div class="chips" style="margin:0">${semuaBab.map((b, i) => `<button type="button" class="chip" aria-pressed="${latihanConfig.babIds.includes(b.id)}" data-act="toggle-lat-bab" data-bab="${b.id}" title="${esc(b.judul)}">Bab ${i+1}</button>`).join("")}</div>
       </div>
     </form>
-    ${latihanSession.selesaiSemua ? `<div class="tile s12" style="background:var(--ok-bg);color:var(--ok-ink);border:2px solid var(--cyan)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div><h3>📊 Hasil Latihan Soal Acak</h3><p style="margin-top:4px">Kamu menjawab benar <b>${benarCount} dari ${totalSoal} soal</b> (Skor Latihan: <b>${skorAkhir}</b>).</p></div><button type="button" class="btn" data-act="regen-latihan">🔄 Generate Ulang Soal Baru</button></div></div>` : ""}
-    <div class="tile s4" id="area-soal-latihan">
-      <div style="display:flex;justify-content:space-between;align-items:center"><h3>Navigasi Soal</h3><span class="xp-tag">${terjawabCount}/${totalSoal} diisi</span></div>
-      <p class="muted" style="font-size:.82rem;margin-top:4px">Diperiksa: ${dicekCount}/${totalSoal} • Benar: ${benarCount}</p>
-      ${navGrid}
-      <p style="margin-top:16px"><button type="button" class="btn tonal small" style="width:100%" data-act="selesai-latihan-acak">Selesai &amp; Koreksi Semua (${totalSoal} Soal)</button></p>
-    </div>
-    ${item ? `<form class="card s8" id="f-latihan-acak" data-idx="${curIdx}">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="xp-tag" style="background:var(--ice);color:var(--strong)">Sumber: ${esc(item.babLabel)}</span><span class="xp-tag">Soal Acak • Tanpa XP</span></div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-weight:800;color:var(--link)">Soal No. ${curIdx + 1} dari ${totalSoal}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="xp-tag">${esc(LABEL_TIPE[item.tipe] || "Pilihan Ganda")}</span><span class="xp-tag" style="background:${item.level==="Hard"?"var(--bad-bg)":"var(--warn-bg)"};color:${item.level==="Hard"?"var(--bad-ink)":"var(--warn-ink)"}">${esc(item.level || "Middle")}</span></div></div>
-        <h3 class="q" style="font-size:1.08rem;line-height:1.65">${formatTeksSoal(item.q)}</h3>
-        <div data-latihan-acak-box data-idx="${curIdx}" data-tipe="${item.tipe}">${renderOpsiSoal(item, `la_${curIdx}`, ansCur, false)}</div>
-        <div id="umpan">${umpanLatihan}</div>
-        <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="btn">Periksa Jawaban</button><button type="button" class="btn tonal" data-act="regen-latihan">🔄 Acak Ulang</button></div>
-          <div style="display:flex;gap:8px"><button type="button" class="btn outline small" data-act="nav-latihan-acak" data-idx="${curIdx - 1}" ${curIdx === 0 ? "disabled" : ""}>← Sebelumnya</button><button type="button" class="btn outline small" data-act="nav-latihan-acak" data-idx="${curIdx + 1}" ${curIdx === totalSoal - 1 ? "disabled" : ""}>Selanjutnya →</button></div>
-        </div>
+
+    ${sudahGenerate ? `
+      ${latihanSession.selesaiSemua ? `<div class="tile s12" style="background:var(--ok-bg);color:var(--ok-ink);border:2px solid var(--cyan)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div><h3>📊 Hasil Latihan Soal Acak</h3><p style="margin-top:4px">Kamu menjawab benar <b>${benarCount} dari ${totalSoal} soal</b> (Skor Latihan: <b>${skorAkhir}</b>).</p></div><button type="button" class="btn" data-act="regen-latihan">🔄 Generate Ulang Soal Baru</button></div></div>` : ""}
+      <div class="tile s4" id="area-soal-latihan">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>Navigasi Soal</h3><span class="xp-tag">${terjawabCount}/${totalSoal} diisi</span></div>
+        <p class="muted" style="font-size:.82rem;margin-top:4px">Diperiksa: ${dicekCount}/${totalSoal} • Benar: ${benarCount}</p>
+        ${navGrid}
+        <p style="margin-top:16px"><button type="button" class="btn tonal small" style="width:100%" data-act="selesai-latihan-acak">Selesai &amp; Koreksi Semua (${totalSoal} Soal)</button></p>
       </div>
-    </form>` : ""}
+      ${item ? `<form class="card s8" id="f-latihan-acak" data-idx="${curIdx}">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="xp-tag" style="background:var(--ice);color:var(--strong)">Sumber: ${esc(item.babLabel)}</span><span class="xp-tag">Soal Acak • Tanpa XP</span></div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-weight:800;color:var(--link)">Soal No. ${curIdx + 1} dari ${totalSoal}</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="xp-tag">${esc(LABEL_TIPE[item.tipe] || "Pilihan Ganda")}</span><span class="xp-tag" style="background:${item.level==="Hard"?"var(--bad-bg)":"var(--warn-bg)"};color:${item.level==="Hard"?"var(--bad-ink)":"var(--warn-ink)"}">${esc(item.level || "Middle")}</span></div></div>
+          <h3 class="q" style="font-size:1.08rem;line-height:1.65">${formatTeksSoal(item.q)}</h3>
+          <div data-latihan-acak-box data-idx="${curIdx}" data-tipe="${item.tipe}">${renderOpsiSoal(item, `la_${curIdx}`, ansCur, false)}</div>
+          <div id="umpan">${umpanLatihan}</div>
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="btn">Periksa Jawaban</button><button type="button" class="btn tonal" data-act="regen-latihan">🔄 Acak Ulang</button></div>
+            <div style="display:flex;gap:8px"><button type="button" class="btn outline small" data-act="nav-latihan-acak" data-idx="${curIdx - 1}" ${curIdx === 0 ? "disabled" : ""}>← Sebelumnya</button><button type="button" class="btn outline small" data-act="nav-latihan-acak" data-idx="${curIdx + 1}" ${curIdx === totalSoal - 1 ? "disabled" : ""}>Selanjutnya →</button></div>
+          </div>
+        </div>
+      </form>` : ""}
+    ` : ""}
   </div>`;
 }
 
