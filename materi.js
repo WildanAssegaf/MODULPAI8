@@ -1123,11 +1123,558 @@ const BAB = [
   {
     id: "b3",
     judul: "Menjadi Pribadi Berintegritas dengan Sifat Amanah dan Jujur",
-    ringkas: "Penerapan sifat amanah dan jujur dalam kehidupan sekolah, keluarga, dan masyarakat.",
-    isi: [["Materi Bab 3", "Konten dan 40 soal HOTS Bab 3 siap ditambahkan pada tahap berikutnya."]],
-    ayat: [["4:58", "an-Nisa"]],
-    ulangan: { q: "Contoh soal Bab 3 (menunggu pembaruan 40 soal Bab 3).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 },
-    latihan: { q: "Contoh latihan Bab 3 (menunggu pembaruan 40 soal Bab 3).", o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"], k: 0 }
+    ringkas: "Memahami hakikat sifat amanah dan jujur (shidq), menelaah Q.S. an-Nisa/4:58, Q.S. al-Ahzab/33:72, dan Q.S. at-Taubah/9:119, serta membangun integritas di lingkungan sekolah maupun ruang digital.",
+    isi: [
+      [
+        "1. Makna dan Ruang Lingkup Sifat Amanah",
+        [
+          "Amanah berarti dapat dipercaya, bertanggung jawab, dan menunaikan setiap titipan, tugas, maupun kewajiban sesuai haknya tanpa mengurangi atau menyalahgunakannya.",
+          "Ruang lingkup amanah terbagi menjadi tiga: amanah kepada Allah Swt. (menjalankan ibadah dan menjauhi larangan-Nya), amanah kepada sesama manusia (menjaga titipan, rahasia, jabatan, dan janji), serta amanah kepada diri sendiri (menjaga kesehatan, akal, dan waktu belajar)."
+        ]
+      ],
+      [
+        "2. Makna dan Dimensi Kejujuran (Shidq)",
+        [
+          "Jujur (shidq) adalah kesesuaian antara niat di dalam hati, ucapan lisan, perbuatan nyata, serta fakta yang sebenarnya tanpa rekayasa atau manipulasi.",
+          "Imam Al-Ghazali membagi kejujuran ke dalam beberapa tingkatan utama, di antaranya jujur dalam niat (ikhlas karena Allah), jujur dalam perkataan (menyampaikan informasi apa adanya), dan jujur dalam perbuatan (konsisten antara lahir dan batin)."
+        ]
+      ],
+      [
+        "3. Landasan Al-Qur'an tentang Amanah dan Jujur",
+        [
+          "Q.S. an-Nisa/4:58 memerintahkan umat Islam untuk menyampaikan amanah kepada yang berhak menerimanya dan menetapkan hukum di antara manusia secara adil.",
+          "Q.S. al-Ahzab/33:72 menegaskan bahwa amanah merupakan tanggung jawab besar yang bahkan langit, bumi, dan gunung-gunung enggan memikulnya karena khawatir tidak sanggup menunaikannya, lalu manusia sanggup mengembannya.",
+          "Q.S. at-Taubah/9:119 menyerukan orang-orang beriman agar bertakwa kepada Allah Swt. dan senantiasa bersama orang-orang yang jujur (ash-shadiqin)."
+        ]
+      ],
+      [
+        "4. Hadis tentang Keutamaan Jujur dan Bahaya Khianat",
+        [
+          "Rasulullah saw. bersabda dalam HR. Muslim bahwa kejujuran membimbing kepada kebaikan (al-birr) dan kebaikan membimbing ke surga, sedangkan kebohongan (al-kadzib) menjerumuskan kepada keburukan (al-fujur) dan neraka.",
+          "Dalam HR. Al-Bukhari dan Muslim disebutkan tiga ciri sifat munafik yang wajib dijauhi pelajar muslim: apabila berbicara ia berdusta, apabila berjanji ia mengingkari, dan apabila dipercaya ia berkhianat."
+        ]
+      ],
+      [
+        "5. Integritas Pelajar Muslim di Sekolah dan Ruang Digital",
+        [
+          "Di sekolah, integritas diwujudkan dengan tidak menyontek saat ujian, mengelola uang kas kelas secara transparan, serta melaksanakan tugas piket atau kepanitiaan dengan penuh tanggung jawab.",
+          "Di ruang digital, integritas diwujudkan dengan tidak menyebarkan berita bohong (hoaks), mencantumkan sumber rujukan saat mengutip karya orang lain (anti-plagiarisme), serta menjaga privasi data pribadi teman."
+        ]
+      ]
+    ],
+    ayat: [
+      ["4:58", "an-Nisa"],
+      ["33:72", "al-Ahzab"],
+      ["9:119", "at-Taubah"]
+    ],
+    soal: [
+      /* ================= 1–16: PILIHAN GANDA (PG) ================= */
+      {
+        no: 1,
+        tipe: "pg",
+        level: "Middle",
+        q: "Q.S. an-Nisa/4:58 memerintahkan umat Islam agar menyampaikan amanah kepada yang berhak menerimanya serta menetapkan hukum di antara manusia dengan adil. Ketika kelasmu mengadakan pemilihan ketua kelas, penerapan paling tepat dari ayat tersebut adalah...",
+        o: [
+          "Memilih teman terdekat meskipun sering melalaikan tugas piket dan tata tertib",
+          "Menyerahkan keputusan sepenuhnya kepada satu kelompok siswa yang paling vokal",
+          "Memilih kandidat yang memiliki rekam jejak tanggung jawab, jujur, dan mampu bersikap adil kepada semua teman",
+          "Menolak mencalonkan diri maupun memilih karena jabatan ketua kelas dianggap merepotkan"
+        ],
+        k: 2,
+        pembahasan: "Menyampaikan amanah kepada ahlinya ('ila ahliha') berarti memberikan mandat kepemimpinan kepada orang yang kompeten, jujur, dan adil."
+      },
+      {
+        no: 2,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam Q.S. al-Ahzab/33:72 dijelaskan bahwa langit, bumi, dan gunung-gunung enggan memikul amanah karena khawatir tidak mampu menunaikannya, lalu manusia sanggup memikulnya, namun sebagian manusia bersifat 'zhaluman jahula' (sangat zalim dan sangat bodoh). Makna karakter 'zhaluman jahula' pada ayat tersebut merujuk kepada manusia yang...",
+        o: [
+          "Merasa takut melakukan kesalahan sehingga berusaha belajar memahami aturan agama",
+          "Menyanggupi tanggung jawab amanah tetapi justru mengkhianatinya dan merusak diri sendiri dengan dosa",
+          "Menyerahkan urusan kepemimpinan kepada orang lain yang lebih ahli di bidangnya",
+          "Mengakui keterbatasan akal manusia di hadapan kekuasaan penciptaan alam semesta"
+        ],
+        k: 1,
+        pembahasan: "Manusia disebut 'zhaluman jahula' apabila menyanggupi amanah dari Allah, namun menyia-nyiakannya dengan khianat tanpa menyadari beratnya pertanggungjawaban di akhirat."
+      },
+      {
+        no: 3,
+        tipe: "pg",
+        level: "Middle",
+        q: "Perhatikan pesan Q.S. at-Taubah/9:119 yang menggandengkan perintah bertakwa kepada Allah Swt. dengan perintah 'wa kunu ma'ash-shadiqin' (dan hendaklah kamu bersama orang-orang yang jujur). Mengapa lingkungan pertemanan yang jujur sangat ditekankan dalam membangun takwa?",
+        o: [
+          "Karena lingkungan pergaulan yang jujur saling menguatkan komitmen kebenaran dan mencegah seseorang tergelincir pada rekayasa dosa",
+          "Karena orang yang jujur tidak pernah mengalami kesulitan ekonomi maupun ujian hidup di dunia",
+          "Karena ketakwaan seseorang hanya dinilai dari seberapa banyak jumlah teman yang dimilikinya",
+          "Karena berinteraksi dengan orang yang berbeda pendapat dapat mengurangi kualitas ibadah seseorang"
+        ],
+        k: 0,
+        pembahasan: "Berada bersama 'ash-shadiqin' menciptakan ekosistem sosial yang saling menasihati dalam kebenaran dan menjaga konsistensi ketakwaan."
+      },
+      {
+        no: 4,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam Q.S. al-Anfal/8:27, Allah Swt. melarang orang beriman mengkhianati Allah, Rasul-Nya, serta mengkhianati amanah yang dipercayakan kepada mereka 'wa antum ta'lamun' (sedangkan kamu mengetahui). Penegasan 'sedangkan kamu mengetahui' memberikan peringatan keras terhadap...",
+        o: [
+          "Kesalahan teknis yang terjadi akibat kurangnya pengalaman dalam menjalankan tugas baru",
+          "Keterlambatan menyelesaikan tugas kelompok karena musibah sakit yang tidak terduga",
+          "Perbedaan metode kerja antaranggota tim yang masih dalam batas aturan sekolah",
+          "Tindakan kecurangan atau penyalahgunaan wewenang yang dilakukan secara sadar meskipun pelakunya tahu hal itu dilarang"
+        ],
+        k: 3,
+        pembahasan: "Ungkapan 'wa antum ta'lamun' menyoroti beratnya dosa pengkhianatan yang dilakukan secara sadar dan terencana padahal pelakunya memahami hukum dan akibatnya."
+      },
+      {
+        no: 5,
+        tipe: "pg",
+        level: "Middle",
+        q: "Selain kepada Allah Swt. dan sesama manusia, setiap muslim juga memikul amanah terhadap dirinya sendiri. Contoh perilaku pelajar SMP yang mencerminkan amanah terhadap diri sendiri adalah...",
+        o: [
+          "Mengumpulkan uang infak Jumat dan menyerahkannya utuh kepada takmir musala sekolah",
+          "Mengatur waktu istirahat, menjaga pola makan sehat, dan menggunakan mata serta pikiran untuk belajar hal bermanfaat",
+          "Menjaga rahasia pribadi sahabat agar tidak tersebar di grup percakapan kelas",
+          "Melaksanakan salat fardu lima waktu tepat pada waktunya meskipun sedang berada di rumah sendirian"
+        ],
+        k: 1,
+        pembahasan: "Tubuh, kesehatan, akal, dan waktu adalah titipan Allah pada diri kita; menjaganya agar tetap sehat dan produktif merupakan wujud amanah terhadap diri sendiri."
+      },
+      {
+        no: 6,
+        tipe: "pg",
+        level: "Hard",
+        q: "Andi rutin membantu membersihkan perpustakaan sekolah setiap jam istirahat. Namun, ia hanya rajin bekerja ketika guru pembina perpustakaan melintas di depan pintu, dan berhenti bekerja begitu guru tersebut pergi. Jika dianalisis berdasarkan pembagian kejujuran menurut Imam Al-Ghazali, aspek kejujuran yang belum terpenuhi pada diri Andi adalah...",
+        o: [
+          "Jujur dalam menyampaikan berita (shidq al-hadits)",
+          "Jujur dalam menepati janji utang piutang (shidq al-wa'd)",
+          "Jujur dalam niat dan keikhlasan beramal (shidq an-niyyah)",
+          "Jujur dalam menghitung barang inventaris perpustakaan"
+        ],
+        k: 2,
+        pembahasan: "Kejujuran niat (shidq an-niyyah) menuntut keselarasan antara motif batin dan tindakan lahir semata-mata karena Allah, bukan mencari pujian manusia."
+      },
+      {
+        no: 7,
+        tipe: "pg",
+        level: "Middle",
+        q: "Rasulullah saw. dalam hadis riwayat Muslim menjelaskan bahwa kejujuran akan menuntun pelakunya menuju 'al-birr' (kebaikan menyeluruh) hingga mengantarkannya ke surga, sedangkan kebohongan menuntun kepada 'al-fujur' (kejahatan). Pola hubungan sebab-akibat yang digambarkan hadis tersebut adalah...",
+        o: [
+          "Satu kejujuran akan membuka pintu bagi kebiasaan baik berikutnya, sedangkan satu kebohongan sering memicu kebohongan baru untuk menutupinya",
+          "Kejujuran hanya berdampak pada ketenangan batin tanpa memengaruhi hubungan sosial dengan orang lain",
+          "Kebohongan kecil dapat langsung terhapus secara otomatis tanpa perlu meminta maaf kepada pihak yang dirugikan",
+          "Kebaikan seseorang hanya ditentukan oleh ucapan manis meskipun perbuatannya bertentangan dengan janji"
+        ],
+        k: 0,
+        pembahasan: "Hadis HR. Muslim menggambarkan efek berantai moral: kejujuran melahirkan konsistensi kebaikan, sementara dusta melahirkan rangkaian penyimpangan berikutnya."
+      },
+      {
+        no: 8,
+        tipe: "pg",
+        level: "Hard",
+        q: "Sebuah kelompok proyek IPA menyepakati pembagian tugas presentasi. Rehan menyanggupi pembuatan salindia (slide) dan berjanji mengirimkannya malam sebelum tampil. Namun, hingga pagi hari Rehan tidak mengerjakan apa pun dan beralasan laptopnya rusak padahal semalaman ia bermain gim daring. Berdasarkan hadis riwayat Al-Bukhari dan Muslim, perilaku Rehan menggabungkan sifat tercela berupa...",
+        o: [
+          "Sombong, iri hati, dan berburuk sangka",
+          "Riya, sum'ah, dan berlebih-lebihan",
+          "Berdusta saat berbicara, mengingkari janji, dan mengkhianati kepercayaan tim",
+          "Putus asa, malas berusaha, dan mengabaikan kebersihan"
+        ],
+        k: 2,
+        pembahasan: "Tiga perilaku Rehan (beralasan palsu, ingkar janji pengiriman tugas, dan mengkhianati kepercayaan tim) tepat mencerminkan tiga tanda munafik dalam HR. Bukhari & Muslim."
+      },
+      {
+        no: 9,
+        tipe: "pg",
+        level: "Hard",
+        q: "Dalam menyusun makalah tugas Bahasa Indonesia, Dinda menyalin utuh tiga halaman artikel dari sebuah blog di internet lalu mencantumkan namanya sendiri sebagai penulis tanpa menyebutkan sumber rujukan. Ditinjau dari nilai kejujuran akademik, tindakan Dinda termasuk pelanggaran integritas karena...",
+        o: [
+          "Menggunakan internet sebagai sarana mencari referensi belajar di luar buku paket",
+          "Mengakui karya intelektual orang lain sebagai hasil pemikiran pribadi (plagiarisme)",
+          "Menyusun makalah dalam format digital sehingga menghemat penggunaan kertas",
+          "Membaca lebih dari satu sumber bacaan sebelum menyelesaikan tugas sekolah"
+        ],
+        k: 1,
+        pembahasan: "Kejujuran intelektual menuntut pengakuan jujur atas sumber kutipan; mengklaim tulisan orang lain sebagai karya sendiri adalah bentuk ketidakjujuran (plagiarisme)."
+      },
+      {
+        no: 10,
+        tipe: "pg",
+        level: "Middle",
+        q: "Nadia dipercaya menjadi bendahara kegiatan bakti sosial kelas. Suatu hari, uang pribadinya tertinggal di rumah sementara ia sangat ingin membeli makan siang di kantin. Tindakan paling amanah yang harus dilakukan Nadia adalah...",
+        o: [
+          "Memakai uang kas bakti sosial terlebih dahulu tanpa mencatatnya karena yakin besok bisa diganti",
+          "Mengambil sebagian kecil uang kas dan menganggapnya sebagai upah lelah menjadi bendahara",
+          "Meminta teman dekatnya merahasiakan penggunaan uang kas untuk keperluan jajan pribadi",
+          "Tidak menyentuh uang kas sedikit pun, lalu meminjam secara jelas kepada teman atau berpuasa menahan lapar"
+        ],
+        k: 3,
+        pembahasan: "Bendahara memegang amanah dana publik yang tidak boleh dicampur atau dipakai untuk kepentingan pribadi tanpa izin dan ketentuan yang sah."
+      },
+      {
+        no: 11,
+        tipe: "pg",
+        level: "Hard",
+        q: "Saat ulangan berlangsung, Fikri melihat sahabat karibnya membuka catatan kecil di bawah meja. Sahabatnya memberi isyarat agar Fikri diam saja atas nama solidaritas pertemanan. Sikap berintegritas yang paling tepat dilakukan Fikri adalah...",
+        o: [
+          "Menolak ikut menyontek, tidak membantu kecurangan tersebut, serta menasihati sahabatnya secara empat mata setelah ujian agar berani jujur",
+          "Ikut menyontek agar nilai keduanya sama-sama tinggi dan persahabatan tetap harmonis",
+          "Berteriak keras di tengah ruang ujian sehingga mengganggu konsentrasi seluruh siswa lain",
+          "Mengambil catatan milik sahabatnya lalu menyalin isinya sebelum dikembalikan"
+        ],
+        k: 0,
+        pembahasan: "Integritas menolak solidaritas semu dalam keburukan; Fikri menjaga kejujuran dirinya sekaligus menasihati temannya dengan cara yang bermartabat."
+      },
+      {
+        no: 12,
+        tipe: "pg",
+        level: "Middle",
+        q: "Menjaga rahasia orang lain merupakan bagian dari sifat amanah. Namun, seorang teman bercerita kepadamu bahwa ia berniat melakukan tindakan berbahaya yang mengancam keselamatan dirinya sendiri dan meminta hal itu dirahasiakan. Langkah paling bijak yang harus diambil adalah...",
+        o: [
+          "Menyebarkan cerita tersebut ke seluruh media sosial agar banyak orang ikut berkomentar",
+          "Membiarkan rencana berbahaya tersebut terjadi demi memegang teguh janji menjaga rahasia",
+          "Segera menyampaikan informasi tersebut secara tertutup kepada guru BK atau orang tuanya demi menyelamatkan jiwanya",
+          "Menertawakan ceritanya karena menganggap hal itu sekadar candaan remaja biasa"
+        ],
+        k: 2,
+        pembahasan: "Menjaga rahasia tidak berlaku apabila menyembunyikannya justru menimbulkan bahaya besar (mudarat) bagi nyawa atau keselamatan; melaporkannya kepada pihak berwenang (guru BK/orang tua) adalah bentuk tanggung jawab moral."
+      },
+      {
+        no: 13,
+        tipe: "pg",
+        level: "Hard",
+        q: "Pengurus OSIS menemukan dua siswa melanggar aturan keterlambatan upacara: siswa pertama adalah pengurus inti OSIS, sedangkan siswa kedua adalah siswa baru. Jika pengurus OSIS menerapkan prinsip 'an tahkumu bil-'adl' dalam Q.S. an-Nisa/4:58, keputusan yang harus diambil adalah...",
+        o: [
+          "Membebaskan pengurus inti OSIS dari sanksi agar nama baik organisasi tetap terjaga",
+          "Memberikan pembinaan dan sanksi disiplin yang setara sesuai tata tertib kepada keduanya tanpa pandang bulu",
+          "Memberikan sanksi lebih berat kepada siswa baru sebagai peringatan bagi angkatan bawah",
+          "Menghapus seluruh catatan pelanggaran hari itu agar tidak perlu membuat laporan kepada pembina"
+        ],
+        k: 1,
+        pembahasan: "Prinsip 'an tahkumu bil-'adl' (menetapkan keputusan secara adil) menuntut kesetaraan perlakuan di hadapan aturan tanpa memihak kerabat atau rekan sejawat."
+      },
+      {
+        no: 14,
+        tipe: "pg",
+        level: "Middle",
+        q: "Bentuk amanah seorang hamba kepada Allah Swt. dalam kehidupan sehari-hari tampak nyata pada perilaku...",
+        o: [
+          "Menjalankan salat lima waktu dengan khusyuk meskipun tidak ada orang tua atau guru yang mengawasi",
+          "Memamerkan jumlah sedekah di status media sosial agar mendapat pujian dari pengikut",
+          "Menggunakan fasilitas musala sekolah secara ceroboh karena merasa bukan milik pribadi",
+          "Menunda-nunda kewajiban belajar hingga menjelang waktu ujian tiba"
+        ],
+        k: 0,
+        pembahasan: "Amanah kepada Allah Swt. tercermin dari ketaatan beribadah yang konsisten baik saat dilihat orang lain maupun ketika sendirian (muraqabah)."
+      },
+      {
+        no: 15,
+        tipe: "pg",
+        level: "Hard",
+        q: "Di era media sosial, seseorang dengan mudah menyunting tangkapan layar (screenshot) percakapan sehingga maknanya berubah untuk menjatuhkan reputasi teman sekelasnya. Dampak sosial paling serius dari hilangnya kejujuran informasi semacam ini adalah...",
+        o: [
+          "Meningkatnya kecepatan arus komunikasi antar-pengguna internet di sekolah",
+          "Bertambahnya jumlah pengguna aplikasi pengolah gambar di kalangan remaja",
+          "Berkurangnya kuota internet yang digunakan siswa untuk mengakses materi pelajaran",
+          "Runtuhnya rasa saling percaya (social trust) dan munculnya fitnah yang memecah belah persaudaraan"
+        ],
+        k: 3,
+        pembahasan: "Manipulasi informasi merusak kepercayaan sosial (social trust), memicu fitnah, dan merusak ukhuwah di lingkungan belajar."
+      },
+      {
+        no: 16,
+        tipe: "pg",
+        level: "Middle",
+        q: "Saat menyapu ruang kelas di pagi hari, Bagas menemukan sebuah jam tangan milik teman yang tertinggal di laci meja. Tindakan yang mencerminkan sifat amanah adalah...",
+        o: [
+          "Memakainya selama jam pelajaran berlangsung sebelum mengembalikannya saat pulang",
+          "Menyimpan jam tangan tersebut di tempat aman dan segera melaporkannya kepada wali kelas atau mengumumkannya di kelas",
+          "Membiarkannya tergeletak di lantai dekat pintu keluar kelas tanpa memedulikannya",
+          "Menjualnya kepada teman lain karena merasa barang yang tertinggal sudah tidak bertuan"
+        ],
+        k: 1,
+        pembahasan: "Menjaga barang temuan (luqathah) dan mengembalikannya kepada pemilik yang berhak merupakan wujud konkret amanah terhadap sesama."
+      },
+
+      /* ================= 17–26: PILIHAN GANDA KOMPLEKS (PGK) ================= */
+      {
+        no: 17,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Cermati kandungan Q.S. an-Nisa/4:58! Pilihlah DUA atau LEBIH perilaku yang mencerminkan pengamalan ayat tersebut dalam kehidupan berorganisasi di sekolah:",
+        o: [
+          "Menyerahkan jabatan ketua panitia kepada siswa yang benar-benar mampu dan bertanggung jawab",
+          "Menyampaikan laporan pertanggungjawaban keuangan kegiatan secara terbuka dan apa adanya",
+          "Memenangkan teman akrab dalam perlombaan kelas meskipun karyanya tidak memenuhi kriteria",
+          "Memutuskan sengketa antar-anggota secara objektif berdasarkan fakta dan aturan yang berlaku",
+          "Menyimpan inventaris barang ekstrakurikuler di rumah pribadi secara permanen tanpa izin"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Q.S. an-Nisa/4:58 menekankan penyampaian amanah kepada ahlinya, transparansi tanggung jawab, dan keadilan dalam memutuskan perkara."
+      },
+      {
+        no: 18,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Perhatikan pesan mendalam Q.S. al-Ahzab/33:72 tentang amanah! Manakah di antara pernyataan berikut yang TEPAT sesuai kandungan ayat tersebut?",
+        o: [
+          "Amanah merupakan beban tanggung jawab moral yang sangat berat di sisi Allah Swt.",
+          "Langit, bumi, dan gunung menolak memikul amanah karena membangkang terhadap perintah Allah",
+          "Langit, bumi, dan gunung merasa khawatir tidak sanggup menunaikan tanggung jawab amanah tersebut",
+          "Seluruh manusia pasti mampu menjaga amanah dengan sempurna tanpa pernah tergelincir",
+          "Manusia yang menyanggupi amanah namun mengkhianatinya disebut bersifat zalim dan bodoh"
+        ],
+        k: [0, 2, 4],
+        pembahasan: "Makhluk alam semesta menolak amanah karena rasa takut tidak sanggup menunaikannya, sedangkan manusia menerimanya dan terancam sifat zalim-bodoh jika berkhianat."
+      },
+      {
+        no: 19,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Setiap manusia memikul amanah terhadap dirinya sendiri sebagai titipan dari Allah Swt. Pilihlah perilaku pelajar yang menunjukkan amanah terhadap diri sendiri:",
+        o: [
+          "Membatasi waktu bermain gim agar tidak mengganggu jam tidur dan jadwal belajar malam",
+          "Menjaga kesehatan fisik dengan berolahraga teratur dan mengonsumsi makanan bergizi",
+          "Mengikuti ajakan teman untuk mencoba rokok elektrik demi dianggap keren di tongkrongan",
+          "Mengembangkan potensi bakat dan akal pikiran melalui kegiatan literasi serta diskusi positif",
+          "Menyebarkan kata sandi akun pribadi kepada siapa saja yang meminta di media sosial"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Amanah kepada diri sendiri diwujudkan dengan menjaga kesehatan raga, kecerdasan akal, serta kedisiplinan mengelola waktu."
+      },
+      {
+        no: 20,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Kejujuran (shidq) mencakup keselarasan hati, lisan, dan tindakan. Pilihlah contoh nyata yang mencerminkan ketiganya secara utuh:",
+        o: [
+          "Mengerjakan ujian dengan kemampuan sendiri meskipun pengawas sedang keluar ruangan sebentar",
+          "Mengucapkan janji akan datang tepat waktu padahal sejak awal berniat datang terlambat",
+          "Menyampaikan alasan keterlambatan kepada guru piket sesuai kenyataan tanpa mengarang cerita",
+          "Melaksanakan ibadah salat dengan ikhlas semata-mata mengharap rida Allah Swt.",
+          "Mengakui kekeliruan saat salah menghitung data kelompok dan segera memperbaikinya bersama tim"
+        ],
+        k: [0, 2, 3, 4],
+        pembahasan: "Kejujuran utuh memadukan keikhlasan niat ibadah, ucapan sesuai fakta, serta tindakan konsisten tanpa kecurangan."
+      },
+      {
+        no: 21,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Berdasarkan hadis riwayat Al-Bukhari dan Muslim tentang tanda-tanda orang munafik, langkah pencegahan mana saja yang harus dibiasakan oleh pelajar muslim?",
+        o: [
+          "Berpikir sebelum berbicara agar setiap kalimat yang keluar sesuai dengan kenyataan",
+          "Mencatat setiap janji atau kesepakatan tugas agar tidak lupa menepatinya",
+          "Mudah mengobral janji kepada banyak orang supaya dianggap sangat dermawan",
+          "Menjaga barang titipan maupun rahasia yang dipercayakan orang lain dengan penuh tanggung jawab",
+          "Mencari-cari alasan pembenaran setiap kali gagal menyelesaikan tugas yang disepakati"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Menghindari sifat munafik dilakukan dengan menjaga lisan dari dusta, disiplin menepati janji, dan menjaga kepercayaan."
+      },
+      {
+        no: 22,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Integritas pelajar muslim sangat diuji dalam aktivitas digital sehari-hari. Pilihlah perilaku yang mencerminkan kejujuran dan amanah di ruang digital:",
+        o: [
+          "Memverifikasi kebenaran berita melalui sumber resmi sebelum meneruskannya ke grup keluarga",
+          "Mencantumkan nama penulis atau tautan sumber ketika mengutip gambar dan artikel untuk tugas",
+          "Menjaga kerahasiaan foto atau dokumen pribadi teman yang dikirimkan untuk keperluan panitia",
+          "Menggunakan identitas palsu untuk menulis komentar kebencian di akun media sosial teman",
+          "Menggunakan perangkat kecerdasan buatan (AI) secara etis sebagai alat bantu belajar, bukan untuk menyalin tugas mentah-mentah"
+        ],
+        k: [0, 1, 2, 4],
+        pembahasan: "Integritas digital meliputi anti-hoaks, menghargai hak cipta (anti-plagiarisme), menjaga privasi data orang lain, dan kejujuran akademik."
+      },
+      {
+        no: 23,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Seseorang yang konsisten menjaga sifat amanah dan jujur akan merasakan berbagai hikmah dalam kehidupannya. Pilihlah hikmah utama dari kedua sifat mulia tersebut:",
+        o: [
+          "Memperoleh kepercayaan dan penghormatan yang tulus dari guru, teman, maupun masyarakat",
+          "Terbebas sepenuhnya dari kewajiban mengikuti ujian dan penilaian di sekolah",
+          "Merasakan ketenangan batin karena tidak dihantui rasa takut ketahuan berbohong",
+          "Mendapatkan pahala besar dan kedudukan mulia di sisi Allah Swt. di dunia dan akhirat",
+          "Selalu memperoleh keuntungan materi berlipat ganda dalam waktu singkat tanpa bekerja"
+        ],
+        k: [0, 2, 3],
+        pembahasan: "Hikmah utama amanah dan jujur adalah tumbuhnya kepercayaan sosial, ketenangan jiwa, serta rida dan pahala dari Allah Swt."
+      },
+      {
+        no: 24,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Bandingkan pesan Q.S. at-Taubah/9:119 dengan Q.S. al-Anfal/8:27! Kesimpulan analitis mana saja yang TEPAT mengenai keterkaitan kedua ayat tersebut?",
+        o: [
+          "Keduanya menegaskan bahwa kejujuran dan amanah merupakan bagian tak terpisahkan dari kualitas keimanan",
+          "Q.S. at-Taubah/9:119 membangun dukungan lingkungan yang jujur, sedangkan Q.S. al-Anfal/8:27 membentengi individu dari pengkhianatan sadar",
+          "Kedua ayat tersebut hanya berlaku bagi para pemimpin negara dan tidak berkaitan dengan kehidupan remaja",
+          "Mengkhianati amanah secara sadar merupakan bentuk pelanggaran terhadap ketaatan kepada Allah dan Rasul-Nya"
+        ],
+        k: [0, 1, 3],
+        pembahasan: "Kedua ayat saling melengkapi: memperkuat kejujuran bersama lingkungan yang saleh (at-Taubah:119) dan mencegah pengkhianatan sadar (al-Anfal:27)."
+      },
+      {
+        no: 25,
+        tipe: "pgk",
+        level: "Middle",
+        q: "Sebuah kepanitiaan lomba class meeting di sekolah ingin menerapkan tata kelola yang amanah. Praktik mana saja yang menunjukkan sikap amanah panitia?",
+        o: [
+          "Menyusun rincian anggaran pemasukan dan pengeluaran dana lomba secara tertulis dan dipajang di mading",
+          "Menyimpan seluruh perlengkapan olahraga pinjaman sekolah dalam kondisi bersih dan mengembalikannya lengkap",
+          "Memberikan bocoran soal cerdas cermat kepada kelas sendiri agar menjadi juara umum",
+          "Menyampaikan pengumuman jadwal pertandingan secara adil kepada seluruh perwakilan kelas",
+          "Mengembalikan sisa dana kas kegiatan kepada bendahara OSIS disertai bukti kuitansi"
+        ],
+        k: [0, 1, 3, 4],
+        pembahasan: "Tata kelola amanah mencakup transparansi keuangan, penjagaan inventaris, keterbukaan informasi yang adil, dan pertanggungjawaban bukti transaksi."
+      },
+      {
+        no: 26,
+        tipe: "pgk",
+        level: "Hard",
+        q: "Dalam pergaulan sehari-hari, terkadang kejujuran perlu disampaikan dengan empati agar tidak menyakiti perasaan teman. Ketika teman meminta pendapat tentang karya poster buatannya yang masih kurang rapi, respons mana saja yang jujur sekaligus santun?",
+        o: [
+          "Memuji posternya sebagai karya terbaik sejagat raya padahal tulisannya sulit dibaca",
+          "Mengapresiasi pemilihan warnanya yang menarik, lalu memberi saran halus agar ukuran huruf diperbesar supaya lebih jelas terbaca",
+          "Mengejek karyanya di depan kelas agar ia malu dan tidak ikut lomba lagi",
+          "Menunjukkan bagian tata letak yang masih bertumpuk secara empat mata dan menawarkan bantuan merapikannya",
+          "Menyampaikan kritik konstruktif dengan bahasa yang lembut serta berorientasi pada perbaikan karya"
+        ],
+        k: [1, 3, 4],
+        pembahasan: "Kejujuran dalam Islam dipadukan dengan hikmah dan adab: menyampaikan fakta kekurangan dengan bahasa santun dan solutif tanpa merendahkan."
+      },
+
+      /* ================= 27–33: BENAR / SALAH (BS) ================= */
+      {
+        no: 27,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Perintah menetapkan hukum secara adil dalam Q.S. an-Nisa/4:58 hanya ditujukan kepada para hakim di lembaga pengadilan resmi, sehingga tidak relevan dengan keputusan yang diambil ketua kelompok atau pengurus OSIS di sekolah.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Prinsip keadilan dalam Q.S. an-Nisa/4:58 berlaku universal pada setiap tingkatan kepemimpinan dan pengambilan keputusan, termasuk di sekolah dan keluarga."
+      },
+      {
+        no: 28,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Menjaga kesehatan mata, mengatur waktu tidur, serta menggunakan masa muda untuk menuntut ilmu merupakan bentuk pelaksanaan amanah manusia terhadap dirinya sendiri.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Seluruh anggota tubuh, kesehatan, dan waktu adalah titipan Allah Swt. yang wajib dijaga dan dimanfaatkan secara bertanggung jawab."
+      },
+      {
+        no: 29,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Dalam Q.S. al-Ahzab/33:72, langit, bumi, dan gunung-gunung menolak memikul amanah karena kesombongan dan pembangkangan mereka terhadap perintah Allah Swt.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Langit, bumi, dan gunung menolak amanah bukan karena membangkang, melainkan karena rasa takut dan tunduk bahwa mereka tidak sanggup menunaikan beratnya amanah tersebut."
+      },
+      {
+        no: 30,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Kejujuran dalam niat (shidq an-niyyah) terwujud apabila seseorang melaksanakan suatu amal kebaikan semata-mata mengharap rida Allah Swt., bukan karena ingin dipuji oleh manusia.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Kejujuran niat identik dengan keikhlasan batin yang bersih dari sifat riya atau pamer."
+      },
+      {
+        no: 31,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Seorang siswa wajib tetap merahasiakan rencana temannya yang akan melakukan perundungan fisik terhadap adik kelas dengan alasan menjaga amanah rahasia pertemanan.\"",
+        o: ["Benar", "Salah"],
+        k: 1,
+        pembahasan: "SALAH. Amanah rahasia tidak boleh dijadikan alasan untuk membiarkan kezaliman atau bahaya fisik terjadi; mencegah perundungan dengan melapor kepada guru justru merupakan kewajiban moral."
+      },
+      {
+        no: 32,
+        tipe: "bs",
+        level: "Middle",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Berdasarkan hadis riwayat Muslim, konsistensi seseorang dalam berkata dan berbuat jujur akan membimbingnya menuju kebaikan menyeluruh (al-birr) hingga mengantarkannya ke surga.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Hadis riwayat Muslim menegaskan jalur langsung dari kejujuran (shidq) menuju kebaikan (al-birr) dan surga."
+      },
+      {
+        no: 33,
+        tipe: "bs",
+        level: "Hard",
+        q: "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\n\"Meneruskan informasi viral di grup pesan instan tanpa memeriksa kebenarannya terlebih dahulu termasuk bentuk ketidakjujuran di ruang digital karena ikut menyebarkan kabar yang belum pasti.\"",
+        o: ["Benar", "Salah"],
+        k: 0,
+        pembahasan: "BENAR. Rasulullah saw. mengingatkan bahwa cukuplah seseorang dianggap berdusta apabila ia menceritakan setiap hal yang didengarnya tanpa menyaring kebenarannya."
+      },
+
+      /* ================= 34–40: SETUJU / TIDAK SETUJU (STS) ================= */
+      {
+        no: 34,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kasus berikut:\n\n\"Karena lupa mengerjakan PR Matematika semalam, Riko menyalin seluruh jawaban buku temannya lima menit sebelum bel masuk berbunyi agar tidak mendapat teguran dari guru.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan tindakan Riko?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Menyalin pekerjaan teman lalu mengakuinya sebagai hasil kerja sendiri adalah bentuk ketidakjujuran akademik; lebih terhormat mengakui kelalaian dan menerima konsekuensinya."
+      },
+      {
+        no: 35,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati perilaku berikut:\n\n\"Saat membeli jajanan di kantin yang sedang sangat ramai, penjual keliru memberikan uang kembalian lebih sepuluh ribu rupiah. Aisyah segera menghitung ulang dan mengembalikan kelebihan uang tersebut kepada penjual.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan perilaku Aisyah?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Mengembalikan hak orang lain meskipun pemiliknya tidak menyadari kekeliruannya adalah bukti kejujuran dan amanah yang lahir dari kesadaran diawasi Allah Swt."
+      },
+      {
+        no: 36,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati pernyataan berikut:\n\n\"Dalam pemilihan koordinator kebersihan kelas, mayoritas siswa memilih Budi hanya karena ia lucu dan sering mentraktir jajan, meskipun ia terkenal sering membuang sampah sembarangan dan lari dari tugas piket.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan dasar pemilihan tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Q.S. an-Nisa/4:58 memerintahkan agar amanah diberikan kepada pihak yang kompeten dan bertanggung jawab ('ila ahliha'), bukan berdasarkan kedekatan atau traktiran."
+      },
+      {
+        no: 37,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati kebiasaan berikut:\n\n\"Ketika menyusun salindia presentasi IPS dari beberapa artikel jurnal dan situs berita, Tari selalu menuliskan nama penulis dan alamat tautan sumber pada bagian bawah setiap halaman kutipan.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan kebiasaan Tari?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Mencantumkan sumber referensi secara lengkap merupakan wujud kejujuran ilmiah dan penghormatan terhadap karya intelektual orang lain."
+      },
+      {
+        no: 38,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati kasus berikut:\n\n\"Sebuah keluarga merencanakan liburan ke luar kota pada hari aktif sekolah, lalu orang tua membuatkan surat keterangan sakit palsu agar anaknya tercatat izin sakit di absensi kelas.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan cara tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Memalsukan alasan sakit melatih perilaku tidak jujur; permohonan izin seyogianya disampaikan sesuai alasan yang sebenarnya kepada pihak sekolah."
+      },
+      {
+        no: 39,
+        tipe: "sts",
+        level: "Middle",
+        q: "Cermati sikap berikut:\n\n\"Saat praktikum IPA berlangsung, tabung reaksi kaca tidak sengaja terlepas dari tangan Farhan hingga pecah. Meskipun tidak ada teman yang melihat kejadian tersebut, Farhan segera melapor kepada guru laboratorium dan bersedia bertanggung jawab.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan sikap Farhan?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 0,
+        pembahasan: "SETUJU. Keberanian mengakui kesalahan dan kesiapan menanggung konsekuensi secara terbuka menunjukkan kematangan integritas seorang pelajar muslim."
+      },
+      {
+        no: 40,
+        tipe: "sts",
+        level: "Hard",
+        q: "Cermati tindakan berikut:\n\n\"Agar laporan keuangan acara pentas seni terlihat rapi tanpa selisih, panitia sengaja mengubah angka harga pada dua nota pembelian perlengkapan tanpa sepengetahuan pembina kegiatan.\"\n\nApakah kamu SETUJU atau TIDAK SETUJU dengan tindakan panitia tersebut?",
+        o: ["Setuju", "Tidak Setuju"],
+        k: 1,
+        pembahasan: "TIDAK SETUJU. Memanipulasi angka pada nota transaksi merupakan pengkhianatan terhadap amanah keuangan (Q.S. al-Anfal/8:27); selisih pencatatan harus dilaporkan apa adanya secara transparan."
+      }
+    ]
   },
   {
     id: "b4",
