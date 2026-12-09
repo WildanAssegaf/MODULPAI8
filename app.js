@@ -61,7 +61,6 @@ async function firebaseStore(){
   });
   firebase.initializeApp(FIREBASE_CONFIG);
   const auth = firebase.auth(), db = firebase.database();
-  // login hilang saat tab ditutup, aman untuk komputer sekolah yang dipakai bergantian
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   const get = async p => (await db.ref(p).get()).val();
   let conn = null, off = null, onlineId = null;
@@ -120,7 +119,7 @@ async function firebaseStore(){
 /* ---------- Keadaan aplikasi ---------- */
 let store, user = null, subs = [], parallax = [];
 let data = {siswa:{}, nilai:{}, latihan:{}, materi:{}, presence:{}, lastSeen:{}, kunci:{}};
-let guruTab = "pantau", filterKelas = "", autoBackup = false, backupTimer, backupInfo = "";
+let guruTab = "pantau", filterKelas = "", csvSep = ",", autoBackup = false, backupTimer, backupInfo = "";
 
 const ICON = {
   beranda:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
@@ -241,7 +240,7 @@ function layarLoginIndex(){
         </p>
       </form>
       <div class="tile sky s4">
-        <h3>Materi Bab 1–9</h3>
+        <h3>Materi Bab 1–${BAB.length}</h3>
         <p style="margin-top:6px;font-size:.9rem">Selesaikan bacaan tiap bab untuk mendapatkan <b>+${XP.MATERI} XP</b> dan lanjut ke Ulangan Harian.</p>
       </div>
       <div class="tile cyan s4">
@@ -260,7 +259,6 @@ function tentukanLangkahBerikutnya(sid){
   const mObj = data.materi[sid] || {};
   const nObj = data.nilai[sid] || {};
 
-  // Cek apakah ada bab yang materinya sudah dibaca tapi ulangan hariannya belum dikerjakan
   const babBelumUlangan = BAB.find(b => mObj[b.id]?.selesai && !nObj[b.id]);
   if (babBelumUlangan) {
     const idx = BAB.indexOf(babBelumUlangan);
@@ -275,7 +273,6 @@ function tentukanLangkahBerikutnya(sid){
     };
   }
 
-  // Cari materi pertama yang belum dibaca
   const babBelumBaca = BAB.find(b => !mObj[b.id]?.selesai);
   if (babBelumBaca) {
     const idx = BAB.indexOf(babBelumBaca);
@@ -290,7 +287,6 @@ function tentukanLangkahBerikutnya(sid){
     };
   }
 
-  // Semua materi sudah dibaca; cek apakah masih ada ulangan yang belum dikerjakan
   const ulanganSisa = BAB.find(b => !nObj[b.id]);
   if (ulanganSisa) {
     const idx = BAB.indexOf(ulanganSisa);
@@ -321,7 +317,7 @@ function beranda(){
     return `<main><div class="bento" style="margin-top:0">
       <section class="tile blue hero s8">
         <h1>Dashboard Guru PAI</h1>
-        <p>Pantau kehadiran siswa secara langsung, kelola data kelas, atur kunci jawaban, dan cadangkan nilai serta XP ke Google Spreadsheet.</p>
+        <p>Pantau kehadiran siswa secara langsung, kelola data kelas, atur kunci jawaban, dan unduh rekap nilai CSV (Bab 1–10 + PSAS & Akhir Semester).</p>
         <div><a class="btn" href="#guru">Buka Laman Guru</a></div>
       </section>
       <div class="tile deep s4">
@@ -349,7 +345,6 @@ function beranda(){
     </div>
 
     <div class="bento">
-      <!-- Kartu Aksi Utama: Arahkan ke Mulai Bab 1 / Lanjutkan Materi / Ulangan -->
       <section class="tile blue hero s8">
         <span class="shape o1" data-speed="0.16" data-depth="10"></span>
         <span class="shape o2" data-speed="-0.2" data-depth="26"></span>
@@ -362,7 +357,6 @@ function beranda(){
         </div>
       </section>
 
-      <!-- Kartu Ringkasan XP -->
       <div class="tile deep s4">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <h3>Perolehan XP</h3>
@@ -378,11 +372,10 @@ function beranda(){
         </div>
       </div>
 
-      <!-- Pintasan Menu -->
       <a class="tile short s4" href="#materi">
         <span class="badge">${ikon("materi")}</span>
         <h3>Daftar Materi (${xp.jmlMateri}/${BAB.length})</h3>
-        <small>Baca materi Bab 1–9 (+${XP.MATERI} XP/bab)</small>
+        <small>Baca materi (+${XP.MATERI} XP/bab)</small>
       </a>
       <a class="tile short s4 sky" href="#ulangan">
         <span class="badge">${ikon("ulangan")}</span>
@@ -395,7 +388,6 @@ function beranda(){
         <small>Berlatih sebelum ulangan (+${XP.LATIHAN} XP/bab)</small>
       </a>
 
-      <!-- Rekap Nilai Ulangan Harian & Alur Per Bab -->
       <div class="tile s12">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
           <div>
@@ -585,6 +577,115 @@ async function tampilSkor(){
   const el = $("#skor"); if (el) el.textContent = k === null ? "Nilai Ulangan Harian muncul setelah guru memasang kunci." : `Nilai Ulangan Harian: ${h.jawaban === k ? 100 : 0}`;
 }
 
+/* ---------- Export CSV Progres & Nilai (Bab 1–10 + PSAS & Akhir Semester) ---------- */
+function downloadCSV(sep = ","){
+  const list = urutSiswa();
+  if (!list.length) return snack("Belum ada data siswa untuk diunduh.");
+
+  const argSep = sep === ";" ? ";" : ",";
+  const csvEscape = v => {
+    const s = String(v ?? "");
+    if (s.includes(sep) || s.includes('"') || s.includes("\n")) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+  const amanTeks = v => {
+    const s = String(v ?? "");
+    return /^[=+\-@]/.test(s) ? "'" + s : s;
+  };
+
+  const header = [
+    "Kelas",
+    "Absen",
+    "Nama Siswa",
+    "Progres Materi",
+    "Total XP",
+    "UH Bab 1",
+    "UH Bab 2",
+    "UH Bab 3",
+    "UH Bab 4",
+    "UH Bab 5",
+    "Rata-rata UH Sem 1",
+    "PSAS Sem 1 (Awal Semester)",
+    "Akhir Semester 1",
+    "Nilai Fix Sem 1 (80% UH + 20% PSAS)",
+    "UH Bab 6",
+    "UH Bab 7",
+    "UH Bab 8",
+    "UH Bab 9",
+    "UH Bab 10",
+    "Rata-rata UH Sem 2",
+    "PSAS Sem 2 (Awal Semester)",
+    "Akhir Semester 2",
+    "Nilai Fix Sem 2 (80% UH + 20% PSAS)",
+    "Nilai Fix Akhir"
+  ];
+
+  const rows = [header.map(csvEscape).join(sep)];
+
+  list.forEach(([id, s], idx) => {
+    const r = idx + 2; // baris Excel/Sheets (Baris 1 = Header)
+    const xp = hitungXP(id);
+    const nilaiUH = babNo => {
+      const bid = "b" + babNo;
+      const h = data.nilai[id]?.[bid];
+      if (!h) return "";
+      const k = data.kunci[bid];
+      if (k === undefined || k === null) return "";
+      return h.jawaban === k ? 100 : 0;
+    };
+
+    const fAvgSem1  = `=IFERROR(AVERAGE(F${r}:J${r})${argSep}0)`;
+    const fFixSem1  = `=ROUND((0.8*K${r})+(0.2*L${r})${argSep}2)`;
+    const fAvgSem2  = `=IFERROR(AVERAGE(O${r}:S${r})${argSep}0)`;
+    const fFixSem2  = `=ROUND((0.8*T${r})+(0.2*U${r})${argSep}2)`;
+    const fFixAkhir = `=IF(W${r}=0${argSep}N${r}${argSep}ROUND((N${r}+W${r})/2${argSep}2))`;
+
+    const row = [
+      amanTeks(s.kelas),
+      s.absen,
+      amanTeks(s.nama),
+      `${xp.jmlMateri}/${BAB.length}`,
+      xp.total,
+      nilaiUH(1),
+      nilaiUH(2),
+      nilaiUH(3),
+      nilaiUH(4),
+      nilaiUH(5),
+      fAvgSem1,
+      "", // PSAS Sem 1 (Awal Semester) - kosong siap diisi manual
+      "", // Akhir Semester 1 - kosong siap diisi manual
+      fFixSem1,
+      nilaiUH(6),
+      nilaiUH(7),
+      nilaiUH(8),
+      nilaiUH(9),
+      nilaiUH(10),
+      fAvgSem2,
+      "", // PSAS Sem 2 (Awal Semester) - kosong siap diisi manual
+      "", // Akhir Semester 2 - kosong siap diisi manual
+      fFixSem2,
+      fFixAkhir
+    ];
+    rows.push(row.map(csvEscape).join(sep));
+  });
+
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const tgl = new Date().toISOString().slice(0, 10);
+  const labelKelas = filterKelas ? `Kelas_${filterKelas}` : "Semua_Kelas";
+  a.href = url;
+  a.download = `Progres_Nilai_PAI_${labelKelas}_${tgl}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  snack(`File CSV (${labelKelas.replace("_", " ")}) berhasil diunduh.`);
+}
+
 /* ---------- Laman guru ---------- */
 function lamanGuru(){
   if (user?.role !== "guru") return `<h2>Laman Guru</h2>
@@ -593,8 +694,14 @@ function lamanGuru(){
     <label for="em">Email guru</label><input id="em" type="email" required autocomplete="username">
     <label for="pw" style="margin-top:12px">Kata sandi</label><input id="pw" type="password" required autocomplete="current-password">
     <p style="margin-top:18px"><button class="btn">Masuk sebagai guru</button></p></form>
-    <div class="tile blue s5"><h3>Khusus guru</h3><p style="margin-top:8px">Tambah data siswa, lihat siapa yang online, periksa nilai ulangan & XP, dan cadangkan ke Spreadsheet.</p></div></div>`;
+    <div class="tile blue s5"><h3>Khusus guru</h3><p style="margin-top:8px">Tambah data siswa, lihat siapa yang online, periksa nilai ulangan & XP, dan unduh rekap CSV.</p></div></div>`;
   const tabs = [["pantau","Status online"],["siswa","Data siswa"],["nilai","Nilai & XP"],["atur","Kunci & Spreadsheet"]];
+  const daftarBabKunci = Array.from({length: Math.max(10, BAB.length)}, (_, idx) => {
+    const bid = "b" + (idx + 1);
+    const b = BAB.find(x => x.id === bid);
+    return { id: bid, no: idx + 1, opsi: b?.ulangan?.o || ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"] };
+  });
+
   return `<h2>Laman Guru</h2>
   <div class="chips">${tabs.map(([id,l]) => `<button class="chip" aria-pressed="${guruTab===id}" data-act="tab" data-tab="${id}">${l}</button>`).join("")}</div>
   ${guruTab === "siswa" ? `
@@ -607,8 +714,8 @@ function lamanGuru(){
     <textarea id="massal" rows="6" required placeholder="8A;1;Ahmad Fauzi&#10;8A;2;Aisyah Putri"></textarea>
     <p style="margin-top:12px"><button class="btn">Simpan daftar</button></p></form>` : ""}
   ${guruTab === "atur" ? `
-  <form class="card" id="f-kunci"><h3>Kunci jawaban ulangan</h3><p class="muted">Disimpan di database, tidak ditulis di file aplikasi.</p>
-    <div class="fields">${BAB.map((b,i) => `<div><label for="k-${b.id}">Bab ${i+1}</label><select id="k-${b.id}" name="${b.id}"><option value="">Belum dipasang</option>${HURUF.map((h,j)=>`<option value="${j}" ${data.kunci[b.id]===j?"selected":""}>${h}. ${esc(b.ulangan.o[j])}</option>`).join("")}</select></div>`).join("")}</div>
+  <form class="card" id="f-kunci"><h3>Kunci jawaban ulangan (Bab 1–10)</h3><p class="muted">Disimpan di database, tidak ditulis di file aplikasi.</p>
+    <div class="fields">${daftarBabKunci.map(b => `<div><label for="k-${b.id}">Bab ${b.no}</label><select id="k-${b.id}" name="${b.id}"><option value="">Belum dipasang</option>${HURUF.map((h,j)=>`<option value="${j}" ${data.kunci[b.id]===j?"selected":""}>${h}. ${esc(b.opsi[j])}</option>`).join("")}</select></div>`).join("")}</div>
     <button class="btn">Simpan kunci</button></form>
   <div class="card"><h3>Cadangan ke Google Spreadsheet</h3>
     <p class="muted">Data dibaca dari Firebase, lalu ditulis ke Spreadsheet lewat Apps Script.</p>
@@ -624,13 +731,20 @@ const urutSiswa = () => Object.entries(data.siswa).filter(([,s]) => s && (!filte
 function guruBody(){
   const el = $("#guru-body"); if (!el) return;
   if (guruTab === "atur") {
-    for (const b of BAB) { const s = $("#k-" + b.id); if (s && !s.dataset.edit) s.value = data.kunci[b.id] ?? ""; }
+    for (let i = 1; i <= Math.max(10, BAB.length); i++) {
+      const bid = "b" + i;
+      const s = $("#k-" + bid);
+      if (s && !s.dataset.edit) s.value = data.kunci[bid] ?? "";
+    }
     return;
   }
   const kelas = [...new Set(Object.values(data.siswa).map(s => s.kelas))].sort();
   const list = urutSiswa();
   const online = id => Object.keys(data.presence[id] || {}).length;
-  const filter = `<div class="fields" style="max-width:240px"><div><label for="flt">Tampilkan kelas</label><select id="flt"><option value="">Semua kelas</option>${kelas.map(k=>`<option ${k===filterKelas?"selected":""}>${esc(k)}</option>`).join("")}</select></div></div>`;
+  const filter = `<div class="fields" style="max-width:520px;align-items:end">
+    <div><label for="flt">Tampilkan kelas</label><select id="flt"><option value="">Semua kelas</option>${kelas.map(k=>`<option ${k===filterKelas?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+    ${guruTab === "nilai" ? `<div><label for="csv-sep">Pemisah kolom CSV</label><select id="csv-sep"><option value="," ${csvSep===","?"selected":""}>Koma (,) — Google Sheets / Excel Standar</option><option value=";" ${csvSep===";"?"selected":""}>Titik Koma (;) — Excel Indonesia</option></select></div>` : ""}
+  </div>`;
   let head, rows, atas = "";
   if (guruTab === "pantau") {
     const n = list.filter(([id]) => online(id)).length;
@@ -645,15 +759,23 @@ function guruBody(){
     head = ["Absen","Nama","Kelas",""];
     rows = list.map(([id,s]) => [s.absen, esc(s.nama), esc(s.kelas), `<button class="btn small danger" data-act="hapus" data-id="${esc(id)}">Hapus</button>`]);
   } else {
-    atas = `<p class="muted">Nilai ulangan per bab serta akumulasi poin XP dari kegiatan membaca materi, latihan, dan ulangan. Klik nilai untuk mengizinkan siswa mengulang.</p>`;
-    head = ["Absen","Nama","Kelas","Materi","Total XP",...BAB.map((_,i)=>"Bab "+(i+1)),"Rata-rata"];
+    const jmlBabKolom = Math.max(10, BAB.length);
+    atas = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">
+      <p class="muted" style="max-width:65ch">File CSV mencakup <b>UH Bab 1–10</b>, kolom kosong <b>PSAS (Awal Semester)</b> &amp; <b>Akhir Semester</b> untuk Semester 1 dan 2, serta rumus otomatis <b>Nilai Fix = 80% UH + 20% PSAS</b>. Klik nilai bab di tabel untuk mengizinkan siswa mengulang.</p>
+      <button class="btn" data-act="download-csv">⬇ Download CSV Progres &amp; Nilai</button>
+    </div>`;
+    head = ["Absen","Nama","Kelas","Materi","Total XP",...Array.from({length: jmlBabKolom}, (_,i)=>"Bab "+(i+1)),"Rata-rata UH"];
     rows = list.map(([id,s]) => {
       const xp = hitungXP(id);
       const dinilai = [];
-      const sel = BAB.map(b => { const h = data.nilai[id]?.[b.id]; if (!h) return "-";
-        const k = data.kunci[b.id], v = k === undefined ? null : (h.jawaban === k ? 100 : 0);
+      const sel = Array.from({length: jmlBabKolom}, (_, idx) => {
+        const bid = "b" + (idx + 1);
+        const h = data.nilai[id]?.[bid];
+        if (!h) return "-";
+        const k = data.kunci[bid], v = k === undefined ? null : (h.jawaban === k ? 100 : 0);
         if (v !== null) dinilai.push(v);
-        return `<button class="btn small outline" data-act="ulang" data-id="${esc(id)}" data-bab="${b.id}">${v ?? "?"}</button>`; });
+        return `<button class="btn small outline" data-act="ulang" data-id="${esc(id)}" data-bab="${bid}">${v ?? "?"}</button>`;
+      });
       return [s.absen, esc(s.nama), esc(s.kelas), `${xp.jmlMateri}/${BAB.length}`, `<b>${xp.total} XP</b>`, ...sel, dinilai.length ? Math.round(dinilai.reduce((a,b)=>a+b,0)/dinilai.length) : "-"];
     });
   }
@@ -684,22 +806,36 @@ async function backup(){
   info("Mengirim data...");
   const orang = id => { const s = data.siswa[id]; return s ? [s.kelas, s.absen, s.nama] : null; };
   const iso = t => t ? new Date(t).toISOString() : "";
-  const sheets = {Siswa: [], Materi: [], Ulangan: [], Latihan: []};
-  for (const id in data.siswa) {
+  const sheets = {Siswa: [], Materi: [], Ulangan: [], Latihan: [], Rekap_Nilai: []};
+  let rowIdx = 2;
+  for (const [id, s] of urutSiswa()) {
     const xp = hitungXP(id);
-    sheets.Siswa.push([id, ...orang(id), `${xp.jmlMateri}/${BAB.length}`, xp.total]);
+    sheets.Siswa.push([id, s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${BAB.length}`, xp.total]);
+    const uh = n => {
+      const bid = "b" + n, h = data.nilai[id]?.[bid], k = data.kunci[bid];
+      return (!h || k === undefined || k === null) ? "" : (h.jawaban === k ? 100 : 0);
+    };
+    const r = rowIdx++;
+    sheets.Rekap_Nilai.push([
+      s.kelas, s.absen, s.nama, `${xp.jmlMateri}/${BAB.length}`, xp.total,
+      uh(1), uh(2), uh(3), uh(4), uh(5),
+      `=IFERROR(AVERAGE(F${r}:J${r}),0)`, "", "", `=ROUND((0.8*K${r})+(0.2*L${r}),2)`,
+      uh(6), uh(7), uh(8), uh(9), uh(10),
+      `=IFERROR(AVERAGE(O${r}:S${r}),0)`, "", "", `=ROUND((0.8*T${r})+(0.2*U${r}),2)`,
+      `=IF(W${r}=0,N${r},ROUND((N${r}+W${r})/2,2))`
+    ]);
   }
   for (const id in data.materi) for (const bab in data.materi[id]) {
     const o = orang(id), h = data.materi[id][bab];
-    if (o && h?.selesai) sheets.Materi.push([`${id}_${bab}`, ...o, BAB.findIndex(b=>b.id===bab)+1, XP.MATERI, iso(h.waktu)]);
+    if (o && h?.selesai) sheets.Materi.push([`${id}_${bab}`, ...o, Number(bab.replace("b","")), XP.MATERI, iso(h.waktu)]);
   }
   for (const id in data.nilai) for (const bab in data.nilai[id]) {
     const o = orang(id), h = data.nilai[id][bab], k = data.kunci[bab];
-    if (o) sheets.Ulangan.push([`${id}_${bab}_${h.waktu}`, ...o, BAB.findIndex(b=>b.id===bab)+1, HURUF[h.jawaban], k === undefined ? "" : (h.jawaban===k?100:0), iso(h.waktu)]);
+    if (o) sheets.Ulangan.push([`${id}_${bab}_${h.waktu}`, ...o, Number(bab.replace("b","")), HURUF[h.jawaban], k === undefined ? "" : (h.jawaban===k?100:0), iso(h.waktu)]);
   }
   for (const id in data.latihan) for (const bab in data.latihan[id]) {
     const o = orang(id), h = data.latihan[id][bab];
-    if (o) sheets.Latihan.push([`${id}_${bab}`, ...o, BAB.findIndex(b=>b.id===bab)+1, h.percobaan, h.benar ? "Benar" : "Salah", iso(h.waktu)]);
+    if (o) sheets.Latihan.push([`${id}_${bab}`, ...o, Number(bab.replace("b","")), h.percobaan, h.benar ? "Benar" : "Salah", iso(h.waktu)]);
   }
   try {
     const r = await fetch(APPSCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({idToken: await store.idToken(), sheets})});
@@ -771,6 +907,7 @@ document.addEventListener("click", async e => {
     } else if (act === "pilih") { location.hash = `${jenis}/${bab}`; }
     else if (act === "tab") { guruTab = tab; render(); }
     else if (act === "backup") backup();
+    else if (act === "download-csv") downloadCSV(csvSep);
     else if (act === "ayat") muatAyat(b.closest("[data-ayat]"));
     else if (act === "selesai-materi") {
       if (user?.role !== "siswa") return;
@@ -792,6 +929,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "flt") { filterKelas = t.value; guruBody(); }
+  if (t.id === "csv-sep") { csvSep = t.value; }
   if (t.id === "auto") { autoBackup = t.checked; if (autoBackup) backup(); else clearTimeout(backupTimer); }
   if (t.closest("#f-kunci")) t.dataset.edit = "1";
 });
